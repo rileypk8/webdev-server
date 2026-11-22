@@ -9,5 +9,12 @@ export default function ModulesDao(db) {
     db.modules = [...db.modules, newModule];
     return newModule;
   }
-  return { findModulesForCourse, createModule };
+  function deleteModule(moduleId) {
+    const { modules } = db;
+    db.modules = modules.filter((module) => module._id !== moduleId);
+  }
+  function findModuleById(moduleId) {
+    return db.modules.find((module) => module._id === moduleId);
+  }
+  return { findModulesForCourse, createModule, deleteModule, findModuleById };
 }

@@ -51,13 +51,20 @@ export default function WorkingWithRemoteArrays(app: Express) {
   const deleteTodo = (req: Request, res: Response) => {
     const { id } = req.params;
     const todoIndex = todos.findIndex((t) => t.id === parseInt(id as string));
-    if (todoIndex !== -1) {
-      todos.splice(todoIndex, 1);
+    if (todoIndex === -1) {
+      res.status(404).json({ message: `Unable to delete Todo with ID ${id}` });
+      return;
     }
+    todos.splice(todoIndex, 1);
     res.sendStatus(200);
   };
   const updateTodo = (req: Request, res: Response) => {
     const { id } = req.params;
+    const todoIndex = todos.findIndex((t) => t.id === parseInt(id as string));
+    if (todoIndex === -1) {
+      res.status(404).json({ message: `Unable to update Todo with ID ${id}` });
+      return;
+    }
     todos = todos.map((t) =>
       t.id === parseInt(id as string) ? { ...t, ...(req.body ?? {}) } : t
     );

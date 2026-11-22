@@ -43,8 +43,17 @@ export default function WorkingWithRemoteArrays(app: Express) {
     }
     res.json(todos);
   };
+  const updateTodoTitle = (req: Request, res: Response) => {
+    const { id, title } = req.params;
+    const todo = todos.find((t) => t.id === parseInt(id as string));
+    if (todo) {
+      todo.title = title as string;
+    }
+    res.json(todos);
+  };
   app.get("/lab5/todos", getTodos);
   app.get("/lab5/todos/create", createNewTodo);
   app.get("/lab5/todos/:id", getTodoById);
   app.get("/lab5/todos/:id/delete", removeTodo);
+  app.get("/lab5/todos/:id/title/:title", updateTodoTitle);
 }

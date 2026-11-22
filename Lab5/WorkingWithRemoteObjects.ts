@@ -14,6 +14,12 @@ export default function WorkingWithRemoteObjects(app: Express) {
   const getAssignmentTitle = (req: Request, res: Response) => {
     res.json(assignment.title);
   };
+  const setAssignmentTitle = (req: Request, res: Response) => {
+    const { newTitle } = req.params;
+    assignment.title = newTitle as string;
+    res.json(assignment);
+  };
+  app.get("/lab5/assignment/title/:newTitle", setAssignmentTitle);
   app.get("/lab5/assignment/title", getAssignmentTitle);
   app.get("/lab5/assignment", getAssignment);
 }

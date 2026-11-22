@@ -12,5 +12,10 @@ export default function CoursesDao(db) {
       ),
     );
   }
-  return { findAllCourses, findCoursesForEnrolledUser };
+  function createCourse(course) {
+    const newCourse = { ...course, _id: uuidv4() };
+    db.courses = [...db.courses, newCourse];
+    return newCourse;
+  }
+  return { findAllCourses, findCoursesForEnrolledUser, createCourse };
 }

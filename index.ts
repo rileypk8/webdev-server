@@ -6,6 +6,7 @@ import Hello from "./Hello";
 import Lab5 from "./Lab5/index";
 import db from "./Kambaz/Database";
 import UserRoutes from "./Kambaz/Users/routes";
+import CourseRoutes from "./Kambaz/Courses/routes";
 
 const app = express();
 
@@ -25,9 +26,11 @@ if (process.env.SERVER_ENV !== "development") {
     secure: true,
   };
 }
+
 app.use(session(sessionOptions));
 app.use(express.json());
 UserRoutes(app, db);
+CourseRoutes(app, db);
 Lab5(app);
 Hello(app);
 app.listen(process.env.PORT || 4000);

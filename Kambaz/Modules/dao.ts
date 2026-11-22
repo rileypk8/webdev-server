@@ -16,5 +16,11 @@ export default function ModulesDao(db) {
   function findModuleById(moduleId) {
     return db.modules.find((module) => module._id === moduleId);
   }
-  return { findModulesForCourse, createModule, deleteModule, findModuleById };
+  function updateModule(moduleId, moduleUpdates) {
+    const { modules } = db;
+    const module = modules.find((module) => module._id === moduleId);
+    Object.assign(module, moduleUpdates);
+    return module;
+  }
+  return { findModulesForCourse, createModule, deleteModule, findModuleById, updateModule };
 }

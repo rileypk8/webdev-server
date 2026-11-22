@@ -35,7 +35,16 @@ export default function WorkingWithRemoteArrays(app: Express) {
     const todo = todos.find((t) => t.id === parseInt(id as string));
     res.json(todo);
   };
+  const removeTodo = (req: Request, res: Response) => {
+    const { id } = req.params;
+    const todoIndex = todos.findIndex((t) => t.id === parseInt(id as string));
+    if (todoIndex !== -1) {
+      todos.splice(todoIndex, 1);
+    }
+    res.json(todos);
+  };
   app.get("/lab5/todos", getTodos);
   app.get("/lab5/todos/create", createNewTodo);
   app.get("/lab5/todos/:id", getTodoById);
+  app.get("/lab5/todos/:id/delete", removeTodo);
 }

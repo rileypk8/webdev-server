@@ -35,8 +35,13 @@ export default function UserRoutes(app: Express, db) {
   const profile = (req: Request, res: Response) => {
     res.json(currentUser);
   };
+  const signout = (req: Request, res: Response) => {
+    currentUser = null;
+    res.sendStatus(200);
+  };
   app.post("/api/users/signup", signup);
   app.post("/api/users/signin", signin);
+  app.post("/api/users/signout", signout);
   app.get("/api/users/profile", profile);
   app.put("/api/users/:userId", updateUser);
 }

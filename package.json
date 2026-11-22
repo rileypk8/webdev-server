@@ -4,6 +4,9 @@
   "description": "Node.js HTTP Web server for the Kambaz application",
   "main": "index.ts",
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "nodemon --exec tsx index.ts",
     "start": "tsx index.ts"

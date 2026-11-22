@@ -1,0 +1,19 @@
+import type { Express, Request, Response } from "express";
+type Todo = {
+  id: number;
+  title: string;
+  completed: boolean;
+  description?: string;
+};
+let todos: Todo[] = [
+  { id: 1, title: "Play the music", completed: false },
+  { id: 2, title: "Light the lights", completed: true },
+  { id: 3, title: "Put on makeup", completed: false },
+  { id: 4, title: "Dress up right", completed: true },
+];
+export default function WorkingWithRemoteArrays(app: Express) {
+  const getTodos = (req: Request, res: Response) => {
+    res.json(todos);
+  };
+  app.get("/lab5/todos", getTodos);
+}

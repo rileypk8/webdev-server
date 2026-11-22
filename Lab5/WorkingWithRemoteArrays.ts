@@ -21,11 +21,21 @@ export default function WorkingWithRemoteArrays(app: Express) {
     }
     res.json(todos);
   };
+  const createNewTodo = (req: Request, res: Response) => {
+    const newTodo: Todo = {
+      id: new Date().getTime(),
+      title: "New Task",
+      completed: false,
+    };
+    todos.push(newTodo);
+    res.json(todos);
+  };
   const getTodoById = (req: Request, res: Response) => {
     const { id } = req.params;
     const todo = todos.find((t) => t.id === parseInt(id as string));
     res.json(todo);
   };
   app.get("/lab5/todos", getTodos);
+  app.get("/lab5/todos/create", createNewTodo);
   app.get("/lab5/todos/:id", getTodoById);
 }

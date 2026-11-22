@@ -2,6 +2,19 @@ import type { Express, Request, Response } from "express";
 import UsersDao from "./dao";
 export default function UserRoutes(app: Express, db) {
   const dao = UsersDao(db);
+  const isFacultyOrAdmin = (user) => user?.role === "FACULTY" || user?.role === "ADMIN";
+  const requireFacultyOrAdmin = (req: Request, res: Response) => {
+    const currentUser = req.session["currentUser"];
+    if (!currentUser) {
+      res.sendStatus(401);
+      return false;
+    }
+    if (!isFacultyOrAdmin(currentUser)) {
+      res.sendStatus(403);
+      return false;
+    }
+    return true;
+  };
   const signup = (req: Request, res: Response) => {
     if (!req.body.username || !req.body.password) {
       res.status(400).json({ message: "Username and password are required" });
@@ -29,6 +42,8 @@ export default function UserRoutes(app: Express, db) {
   const updateUser = (req: Request, res: Response) => {
     const userId = req.params.userId as string;
     const userUpdates = req.body;
+    const editingSelf = req.session["currentUser"]?._id === userId;
+    if (!editingSelf && !requireFacultyOrAdmin(req, res)) return;
     if (!dao.findUserById(userId)) {
       res.status(404).json({ message: `Can't find ${userId}` });
       return;
@@ -51,9 +66,38 @@ export default function UserRoutes(app: Express, db) {
   const signout = (req: Request, res: Response) => {
     req.session.destroy(() => res.sendStatus(200));
   };
+  const findUsersForCourse = (req: Request, res: Response) => {
+    res.json(dao.findUsersForCourse(req.params.courseId));
+  };
+  const findUserById = (req: Request, res: Response) => {
+    const user = dao.findUserById(req.params.userId);
+    if (!user) {
+      res.status(404).json({ message: `Can't find ${req.params.userId}` });
+      return;
+    }
+    res.json(user);
+  };
+  const createUser = (req: Request, res: Response) => {
+    if (!requireFacultyOrAdmin(req, res)) return;
+    res.json(dao.createUser(req.body));
+  };
+  const deleteUser = (req: Request, res: Response) => {
+    const { userId } = req.params;
+    if (!requireFacultyOrAdmin(req, res)) return;
+    if (!dao.findUserById(userId)) {
+      res.status(404).json({ message: `Can't find ${userId}` });
+      return;
+    }
+    dao.deleteUser(userId);
+    res.sendStatus(200);
+  };
   app.post("/api/users/signup", signup);
   app.post("/api/users/signin", signin);
   app.post("/api/users/signout", signout);
   app.get("/api/users/profile", profile);
+  app.get("/api/courses/:courseId/users", findUsersForCourse);
+  app.get("/api/users/:userId", findUserById);
+  app.post("/api/users", createUser);
   app.put("/api/users/:userId", updateUser);
+  app.delete("/api/users/:userId", deleteUser);
 }

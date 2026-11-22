@@ -25,5 +25,21 @@ export default function UsersDao(db) {
     users.find((user) => user._id === userId);
   const updateUser = (userId, user) =>
     (users = users.map((u) => (u._id === userId ? user : u)));
-  return { createUser, findUserByUsername, findUserByCredentials, findUserById, updateUser };
+  const deleteUser = (userId) =>
+    (users = users.filter((u) => u._id !== userId));
+  const findUsersForCourse = (courseId) =>
+    users.filter((user) =>
+      db.enrollments.some(
+        (enrollment) => enrollment.user === user._id && enrollment.course === courseId,
+      ),
+    );
+  return {
+    createUser,
+    findUserByUsername,
+    findUserByCredentials,
+    findUserById,
+    updateUser,
+    deleteUser,
+    findUsersForCourse,
+  };
 }

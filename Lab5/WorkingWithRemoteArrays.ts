@@ -13,6 +13,12 @@ let todos: Todo[] = [
 ];
 export default function WorkingWithRemoteArrays(app: Express) {
   const getTodos = (req: Request, res: Response) => {
+    const { completed } = req.query;
+    if (completed !== undefined) {
+      const completedBool = completed === "true";
+      res.json(todos.filter((t) => t.completed === completedBool));
+      return;
+    }
     res.json(todos);
   };
   const getTodoById = (req: Request, res: Response) => {

@@ -48,6 +48,14 @@ export default function WorkingWithRemoteArrays(app: Express) {
     }
     res.json(todos);
   };
+  const deleteTodo = (req: Request, res: Response) => {
+    const { id } = req.params;
+    const todoIndex = todos.findIndex((t) => t.id === parseInt(id as string));
+    if (todoIndex !== -1) {
+      todos.splice(todoIndex, 1);
+    }
+    res.sendStatus(200);
+  };
   const updateTodoTitle = (req: Request, res: Response) => {
     const { id, title } = req.params;
     const todo = todos.find((t) => t.id === parseInt(id as string));
@@ -76,6 +84,7 @@ export default function WorkingWithRemoteArrays(app: Express) {
   app.get("/lab5/todos/create", createNewTodo);
   app.post("/lab5/todos", postNewTodo);
   app.get("/lab5/todos/:id", getTodoById);
+  app.delete("/lab5/todos/:id", deleteTodo);
   app.get("/lab5/todos/:id/delete", removeTodo);
   app.get("/lab5/todos/:id/title/:title", updateTodoTitle);
   app.get("/lab5/todos/:id/completed/:completed", updateTodoCompleted);

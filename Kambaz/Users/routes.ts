@@ -32,7 +32,11 @@ export default function UserRoutes(app: Express, db) {
     currentUser = dao.findUserById(userId);
     res.json(currentUser);
   };
+  const profile = (req: Request, res: Response) => {
+    res.json(currentUser);
+  };
   app.post("/api/users/signup", signup);
   app.post("/api/users/signin", signin);
+  app.get("/api/users/profile", profile);
   app.put("/api/users/:userId", updateUser);
 }

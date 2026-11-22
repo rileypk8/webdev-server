@@ -21,5 +21,9 @@ export default function UsersDao(db) {
     users.find((user) => user.username === username);
   const findUserByCredentials = (username, password) =>
     users.find((user) => user.username === username && user.password === password);
-  return { createUser, findUserByUsername, findUserByCredentials };
+  const findUserById = (userId) =>
+    users.find((user) => user._id === userId);
+  const updateUser = (userId, user) =>
+    (users = users.map((u) => (u._id === userId ? user : u)));
+  return { createUser, findUserByUsername, findUserByCredentials, findUserById, updateUser };
 }

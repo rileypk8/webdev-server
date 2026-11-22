@@ -17,5 +17,12 @@ export default function CoursesDao(db) {
     db.courses = [...db.courses, newCourse];
     return newCourse;
   }
-  return { findAllCourses, findCoursesForEnrolledUser, createCourse };
+  function deleteCourse(courseId) {
+    const { courses, enrollments } = db;
+    db.courses = courses.filter((course) => course._id !== courseId);
+    db.enrollments = enrollments.filter((enrollment) => enrollment.course !== courseId);
+    db.modules = db.modules.filter((module) => module.course !== courseId);
+    db.assignments = db.assignments.filter((assignment) => assignment.course !== courseId);
+  }
+  return { findAllCourses, findCoursesForEnrolledUser, createCourse, deleteCourse };
 }

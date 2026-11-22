@@ -24,5 +24,11 @@ export default function CoursesDao(db) {
     db.modules = db.modules.filter((module) => module.course !== courseId);
     db.assignments = db.assignments.filter((assignment) => assignment.course !== courseId);
   }
-  return { findAllCourses, findCoursesForEnrolledUser, createCourse, deleteCourse };
+  function updateCourse(courseId, courseUpdates) {
+    const { courses } = db;
+    const course = courses.find((course) => course._id === courseId);
+    Object.assign(course, courseUpdates);
+    return course;
+  }
+  return { findAllCourses, findCoursesForEnrolledUser, createCourse, deleteCourse, updateCourse };
 }

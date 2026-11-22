@@ -38,8 +38,18 @@ export default function CourseRoutes(app: Express, db) {
     dao.deleteCourse(courseId);
     res.sendStatus(200);
   };
+  const updateCourse = (req: Request, res: Response) => {
+    const { courseId } = req.params;
+    if (!dao.findAllCourses().some((course) => course._id === courseId)) {
+      res.status(404).json({ message: `Can't find ${courseId}` });
+      return;
+    }
+    const status = dao.updateCourse(courseId, req.body);
+    res.json(status);
+  };
   app.get("/api/courses", findAllCourses);
   app.get("/api/users/:userId/courses", findCoursesForEnrolledUser);
   app.post("/api/users/current/courses", createCourse);
   app.delete("/api/courses/:courseId", deleteCourse);
+  app.put("/api/courses/:courseId", updateCourse);
 }

@@ -15,5 +15,11 @@ export default function WorkingWithRemoteArrays(app: Express) {
   const getTodos = (req: Request, res: Response) => {
     res.json(todos);
   };
+  const getTodoById = (req: Request, res: Response) => {
+    const { id } = req.params;
+    const todo = todos.find((t) => t.id === parseInt(id as string));
+    res.json(todo);
+  };
   app.get("/lab5/todos", getTodos);
+  app.get("/lab5/todos/:id", getTodoById);
 }

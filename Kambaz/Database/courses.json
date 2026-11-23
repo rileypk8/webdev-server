@@ -7,8 +7,8 @@
     "endDate": "2026-05-15",
     "department": "D123",
     "credits": 4,
-    "description": "This course provides an in-depth study of the fundamentals of rocket propulsion, including thermodynamics of the combustion chamber and nozzle. Students analyze solid, liquid, and hybrid rocket motors and apply propulsion theory to engine performance.",
-    "image": "/images/reactjs.jpg",
+    "description": "When it comes to thrust, combustion, and nozzles, Gonzo's expertise is without peer.",
+    "image": "/images/gonzo.jpg",
     "term": "Spring 2026"
   },
   {
@@ -19,8 +19,8 @@
     "endDate": "2026-05-15",
     "department": "D123",
     "credits": 3,
-    "description": "This course explores the principles of aerodynamics and how airflow interacts with wings, airfoils, and other flying bodies. Students study lift, drag, compressible flow, and the aerodynamic considerations used in aircraft and spacecraft design.",
-    "image": "/images/nodejs.jpg",
+    "description": "Scooter explains how liquids are like a great show: the trick is to keep things flowing.",
+    "image": "/images/scooter.jpg",
     "term": "Spring 2026"
   },
   {
@@ -31,8 +31,8 @@
     "endDate": "2026-05-15",
     "department": "D123",
     "credits": 4,
-    "description": "This course covers the principles of spacecraft design, including structures, propulsion, thermal control, and power systems. Students apply systems engineering methods to mission design, orbital mechanics, and payload integration for current and future space missions.",
-    "image": "/images/mongodb.jpg",
+    "description": "PIGS! IN! SPAAAAAAAAACE!",
+    "image": "/images/piggy.jpg",
     "term": "Spring 2026"
   },
   {
@@ -43,8 +43,8 @@
     "endDate": "2026-05-15",
     "department": "D330",
     "credits": 4,
-    "description": "This course covers the classic art of underwater basket weaving.",
-    "image": "/images/mongodb.jpg",
+    "description": "This course covers the therapeutic art of underwater basket weaving.",
+    "image": "/images/snuffy.jpg",
     "term": "Spring 2026"
   },
   {
@@ -55,8 +55,56 @@
     "endDate": "2026-05-15",
     "department": "D123",
     "credits": 4,
-    "description": "This course introduces the structure, properties, and reactions of organic compounds.",
-    "image": "/images/reactjs.jpg",
+    "description": "This course introduces the structure, properties, and reactions of organic compounds. Eye protection strongly suggested.",
+    "image": "/images/beaker.jpg",
+    "term": "Spring 2026"
+  },
+  {
+    "_id": "RS106",
+    "name": "Music Theory",
+    "number": "RS4610",
+    "startDate": "2026-01-10",
+    "endDate": "2026-05-15",
+    "department": "D210",
+    "credits": 3,
+    "description": "Dr. Teeth leads a groovy survey of scales, harmony, and rhythm, from the blues to the Electric Mayhem.",
+    "image": "/images/drteeth.jpg",
+    "term": "Spring 2026"
+  },
+  {
+    "_id": "RS107",
+    "name": "Garbage Collection",
+    "number": "RS4620",
+    "startDate": "2026-01-10",
+    "endDate": "2026-05-15",
+    "department": "D330",
+    "credits": 4,
+    "description": "Oscar manages memories every day, and explains it from the bottom up: reference counting, mark and sweep, and why trash is precious.",
+    "image": "/images/oscar.jpg",
+    "term": "Spring 2026"
+  },
+  {
+    "_id": "RS108",
+    "name": "Intro to Algorithms",
+    "number": "RS4630",
+    "startDate": "2026-01-10",
+    "endDate": "2026-05-15",
+    "department": "D123",
+    "credits": 4,
+    "description": "The Count explains sorting, searching, and complexity analysis. One topic! Two topics! THREE topics! Ah ah ah!",
+    "image": "/images/count.jpg",
+    "term": "Spring 2026"
+  },
+  {
+    "_id": "RS109",
+    "name": "Logic Fundamentals",
+    "number": "RS4640",
+    "startDate": "2026-01-10",
+    "endDate": "2026-05-15",
+    "department": "D123",
+    "credits": 3,
+    "description": "The Yip Yips investigate propositional logic, truth tables, and proofs. Yip yip yip yip. Uh-huh. Uh-huh.",
+    "image": "/images/yipyip.jpg",
     "term": "Spring 2026"
   }
 ]

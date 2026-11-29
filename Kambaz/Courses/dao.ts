@@ -1,5 +1,6 @@
 import { v4 as uuidv4 } from "uuid";
 import model from "./model";
+import moduleModel from "../Modules/model";
 export default function CoursesDao(db) {
   function findAllCourses() {
     return model.find();
@@ -24,7 +25,7 @@ export default function CoursesDao(db) {
   async function deleteCourse(courseId) {
     const status = await model.deleteOne({ _id: courseId });
     db.enrollments = db.enrollments.filter((enrollment) => enrollment.course !== courseId);
-    db.modules = db.modules.filter((module) => module.course !== courseId);
+    await moduleModel.deleteMany({ course: courseId });
     db.assignments = db.assignments.filter((assignment) => assignment.course !== courseId);
     return status;
   }

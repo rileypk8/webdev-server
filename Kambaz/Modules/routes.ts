@@ -1,34 +1,35 @@
 import type { Express, Request, Response } from "express";
 import ModulesDao from "./dao";
-export default function ModuleRoutes(app: Express, db) {
-  const dao = ModulesDao(db);
-  const findModulesForCourse = (req: Request, res: Response) => {
+export default function ModuleRoutes(app: Express) {
+  const dao = ModulesDao();
+  const findModulesForCourse = async (req: Request, res: Response) => {
     const { courseId } = req.params;
-    res.json(dao.findModulesForCourse(courseId));
+    res.json(await dao.findModulesForCourse(courseId));
   };
-  const createModuleForCourse = (req: Request, res: Response) => {
+  const createModuleForCourse = async (req: Request, res: Response) => {
     const { courseId } = req.params;
-    const module = { ...req.body, course: courseId };
-    const newModule = dao.createModule(module);
+    const newModule = await dao.createModule({ ...req.body, course: courseId });
     res.json(newModule);
   };
-  const deleteModule = (req: Request, res: Response) => {
+  const deleteModule = async (req: Request, res: Response) => {
     const { moduleId } = req.params;
-    if (!dao.findModuleById(moduleId)) {
+    if (!(await dao.findModuleById(moduleId))) {
       res.status(404).json({ message: `Can't find ${moduleId}` });
       return;
     }
-    dao.deleteModule(moduleId);
+    await dao.deleteModule(moduleId);
     res.sendStatus(200);
   };
-  const updateModule = (req: Request, res: Response) => {
+  const updateModule = async (req: Request, res: Response) => {
     const { moduleId } = req.params;
-    if (!dao.findModuleById(moduleId)) {
+    if (!(await dao.findModuleById(moduleId))) {
       res.status(404).json({ message: `Can't find ${moduleId}` });
       return;
     }
-    const status = dao.updateModule(moduleId, req.body);
-    res.json(status);
+    const { _id, ...moduleUpdates } = req.body;
+    void _id;
+    await dao.updateModule(moduleId, moduleUpdates);
+    res.json(await dao.findModuleById(moduleId));
   };
   app.get("/api/courses/:courseId/modules", findModulesForCourse);
   app.post("/api/courses/:courseId/modules", createModuleForCourse);

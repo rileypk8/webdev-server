@@ -1,10 +1,15 @@
 import { v4 as uuidv4 } from "uuid";
+import model from "./model";
 export default function CoursesDao(db) {
   function findAllCourses() {
-    return db.courses;
+    return model.find();
   }
-  function findCoursesForEnrolledUser(userId) {
-    const { courses, enrollments } = db;
+  function findCourseById(courseId) {
+    return model.findById(courseId);
+  }
+  async function findCoursesForEnrolledUser(userId) {
+    const { enrollments } = db;
+    const courses = await model.find();
     return courses.filter((course) =>
       enrollments.some(
         (enrollment) =>
@@ -14,21 +19,24 @@ export default function CoursesDao(db) {
   }
   function createCourse(course) {
     const newCourse = { ...course, _id: uuidv4() };
-    db.courses = [...db.courses, newCourse];
-    return newCourse;
+    return model.create(newCourse);
   }
-  function deleteCourse(courseId) {
-    const { courses, enrollments } = db;
-    db.courses = courses.filter((course) => course._id !== courseId);
-    db.enrollments = enrollments.filter((enrollment) => enrollment.course !== courseId);
+  async function deleteCourse(courseId) {
+    const status = await model.deleteOne({ _id: courseId });
+    db.enrollments = db.enrollments.filter((enrollment) => enrollment.course !== courseId);
     db.modules = db.modules.filter((module) => module.course !== courseId);
     db.assignments = db.assignments.filter((assignment) => assignment.course !== courseId);
+    return status;
   }
   function updateCourse(courseId, courseUpdates) {
-    const { courses } = db;
-    const course = courses.find((course) => course._id === courseId);
-    Object.assign(course, courseUpdates);
-    return course;
+    return model.updateOne({ _id: courseId }, { $set: courseUpdates });
   }
-  return { findAllCourses, findCoursesForEnrolledUser, createCourse, deleteCourse, updateCourse };
+  return {
+    findAllCourses,
+    findCourseById,
+    findCoursesForEnrolledUser,
+    createCourse,
+    deleteCourse,
+    updateCourse,
+  };
 }

@@ -24,6 +24,7 @@ Put these in `.env` at the project root. Git ignores this file, so it never gets
 | `CLIENT_URL` | `http://localhost:3000` | the Vercel origin, no trailing slash |
 | `SERVER_URL` | `http://localhost:4000` | the Render hostname, no `https://` |
 | `SESSION_SECRET` | any phrase | a new phrase that's never committed |
+| `DATABASE_CONNECTION_STRING` | `mongodb://127.0.0.1:27017/kambaz` | the Atlas `mongodb+srv://` URI, with `/kambaz` in the path |
 
 `CLIENT_URL` is the only origin CORS allows, and it has to match the client exactly. When `SERVER_ENV` isn't `development`, session cookies are `SameSite=None; Secure` and the app trusts Render's proxy, so the Vercel site can send cookies to the server.
 

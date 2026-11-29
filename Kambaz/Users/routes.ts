@@ -101,6 +101,11 @@ export default function UserRoutes(app: Express, db) {
       return;
     }
     await dao.deleteUser(userId);
+    // deleting yourself also ends your session.
+    if (req.session["currentUser"]?._id === userId) {
+      req.session.destroy(() => res.sendStatus(200));
+      return;
+    }
     res.sendStatus(200);
   };
   app.post("/api/users/signup", signup);

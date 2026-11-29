@@ -2,6 +2,15 @@ import { v4 as uuidv4 } from "uuid";
 import model from "./model";
 export default function UsersDao(db) {
   const findAllUsers = () => model.find();
+  const findUsersByRole = (role) => model.find({ role });
+  const findUsersByPartialName = (partialName) => {
+    // escape regex characters so they match literally
+    const escaped = partialName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const regex = new RegExp(escaped, "i");
+    return model.find({
+      $or: [{ firstName: { $regex: regex } }, { lastName: { $regex: regex } }],
+    });
+  };
   const findUserById = (userId) => model.findById(userId);
   const findUserByUsername = (username) => model.findOne({ username });
   const findUserByCredentials = (username, password) =>
@@ -41,6 +50,8 @@ export default function UsersDao(db) {
   return {
     createUser,
     findAllUsers,
+    findUsersByRole,
+    findUsersByPartialName,
     findUserById,
     findUserByUsername,
     findUserByCredentials,

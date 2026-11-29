@@ -70,6 +70,15 @@ export default function UserRoutes(app: Express, db) {
     res.json(await dao.findUsersForCourse(req.params.courseId));
   };
   const findAllUsers = async (req: Request, res: Response) => {
+    const { role, name } = req.query;
+    if (role) {
+      res.json(await dao.findUsersByRole(role));
+      return;
+    }
+    if (name) {
+      res.json(await dao.findUsersByPartialName(name));
+      return;
+    }
     res.json(await dao.findAllUsers());
   };
   const findUserById = async (req: Request, res: Response) => {

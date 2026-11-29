@@ -69,6 +69,9 @@ export default function UserRoutes(app: Express, db) {
   const findUsersForCourse = async (req: Request, res: Response) => {
     res.json(await dao.findUsersForCourse(req.params.courseId));
   };
+  const findAllUsers = async (req: Request, res: Response) => {
+    res.json(await dao.findAllUsers());
+  };
   const findUserById = async (req: Request, res: Response) => {
     const user = await dao.findUserById(req.params.userId);
     if (!user) {
@@ -96,6 +99,7 @@ export default function UserRoutes(app: Express, db) {
   app.post("/api/users/signout", signout);
   app.get("/api/users/profile", profile);
   app.get("/api/courses/:courseId/users", findUsersForCourse);
+  app.get("/api/users", findAllUsers);
   app.get("/api/users/:userId", findUserById);
   app.post("/api/users", createUser);
   app.put("/api/users/:userId", updateUser);

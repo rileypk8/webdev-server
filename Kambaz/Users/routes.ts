@@ -1,20 +1,9 @@
 import type { Express, Request, Response } from "express";
 import UsersDao from "./dao";
+import EnrollmentsDao from "../Enrollments/dao";
 export default function UserRoutes(app: Express) {
   const dao = UsersDao();
-  const isFacultyOrAdmin = (user) => user?.role === "FACULTY" || user?.role === "ADMIN";
-  const requireFacultyOrAdmin = (req: Request, res: Response) => {
-    const currentUser = req.session["currentUser"];
-    if (!currentUser) {
-      res.sendStatus(401);
-      return false;
-    }
-    if (!isFacultyOrAdmin(currentUser)) {
-      res.sendStatus(403);
-      return false;
-    }
-    return true;
-  };
+  const enrollmentsDao = EnrollmentsDao();
   const signup = async (req: Request, res: Response) => {
     if (!req.body.username || !req.body.password) {
       res.status(400).json({ message: "Username and password are required" });
@@ -42,8 +31,6 @@ export default function UserRoutes(app: Express) {
   const updateUser = async (req: Request, res: Response) => {
     const userId = req.params.userId as string;
     const userUpdates = req.body;
-    const editingSelf = req.session["currentUser"]?._id === userId;
-    if (!editingSelf && !requireFacultyOrAdmin(req, res)) return;
     if (!await dao.findUserById(userId)) {
       res.status(404).json({ message: `Can't find ${userId}` });
       return;
@@ -87,16 +74,16 @@ export default function UserRoutes(app: Express) {
     res.json(user);
   };
   const createUser = async (req: Request, res: Response) => {
-    if (!requireFacultyOrAdmin(req, res)) return;
     res.json(await dao.createUser(req.body));
   };
   const deleteUser = async (req: Request, res: Response) => {
     const { userId } = req.params;
-    if (!requireFacultyOrAdmin(req, res)) return;
     if (!await dao.findUserById(userId)) {
       res.status(404).json({ message: `Can't find ${userId}` });
       return;
     }
+    // deleting a user deletes their enrollments.
+    await enrollmentsDao.unenrollUserFromAllCourses(userId);
     await dao.deleteUser(userId);
     // deleting yourself also ends your session.
     if (req.session["currentUser"]?._id === userId) {

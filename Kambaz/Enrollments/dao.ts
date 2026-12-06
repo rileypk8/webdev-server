@@ -23,11 +23,15 @@ export default function EnrollmentsDao() {
   function unenrollAllUsersFromCourse(courseId) {
     return model.deleteMany({ course: courseId });
   }
+  function unenrollUserFromAllCourses(userId) {
+    return model.deleteMany({ user: userId });
+  }
   return {
     findCoursesForUser,
     findUsersForCourse,
     enrollUserInCourse,
     unenrollUserFromCourse,
     unenrollAllUsersFromCourse,
+    unenrollUserFromAllCourses,
   };
 }

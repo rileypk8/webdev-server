@@ -1,9 +1,11 @@
 import type { Express, Request, Response } from "express";
 import CoursesDao from "./dao";
 import EnrollmentsDao from "../Enrollments/dao";
+import ModulesDao from "../Modules/dao";
 export default function CourseRoutes(app: Express, db) {
-  const dao = CoursesDao(db);
-  const enrollmentsDao = EnrollmentsDao(db);
+  const dao = CoursesDao();
+  const enrollmentsDao = EnrollmentsDao();
+  const modulesDao = ModulesDao();
   const findAllCourses = async (req: Request, res: Response) => {
     res.json(await dao.findAllCourses());
   };
@@ -25,16 +27,14 @@ export default function CourseRoutes(app: Express, db) {
       }
       userId = currentUser._id;
     }
-    res.json(await dao.findCoursesForEnrolledUser(userId));
+    res.json(await enrollmentsDao.findCoursesForUser(userId));
   };
   const createCourse = async (req: Request, res: Response) => {
-    const currentUser = req.session["currentUser"];
-    if (!currentUser) {
-      res.sendStatus(401);
-      return;
-    }
     const newCourse = await dao.createCourse(req.body);
-    enrollmentsDao.enrollUserInCourse(currentUser._id, newCourse._id);
+    const currentUser = req.session["currentUser"];
+    if (currentUser) {
+      await enrollmentsDao.enrollUserInCourse(currentUser._id, newCourse._id);
+    }
     res.json(newCourse);
   };
   const deleteCourse = async (req: Request, res: Response) => {
@@ -43,6 +43,9 @@ export default function CourseRoutes(app: Express, db) {
       res.status(404).json({ message: `Can't find ${courseId}` });
       return;
     }
+    await enrollmentsDao.unenrollAllUsersFromCourse(courseId);
+    await modulesDao.deleteModulesForCourse(courseId);
+    db.assignments = db.assignments.filter((assignment) => assignment.course !== courseId);
     await dao.deleteCourse(courseId);
     res.sendStatus(200);
   };
@@ -57,10 +60,14 @@ export default function CourseRoutes(app: Express, db) {
     await dao.updateCourse(courseId, courseUpdates);
     res.json(await dao.findCourseById(courseId));
   };
+  const findUsersForCourse = async (req: Request, res: Response) => {
+    res.json(await enrollmentsDao.findUsersForCourse(req.params.cid));
+  };
   app.get("/api/courses", findAllCourses);
   app.get("/api/courses/:courseId", findCourseById);
   app.get("/api/users/:userId/courses", findCoursesForEnrolledUser);
-  app.post("/api/users/current/courses", createCourse);
+  app.post("/api/courses", createCourse);
   app.delete("/api/courses/:courseId", deleteCourse);
   app.put("/api/courses/:courseId", updateCourse);
+  app.get("/api/courses/:cid/users", findUsersForCourse);
 }

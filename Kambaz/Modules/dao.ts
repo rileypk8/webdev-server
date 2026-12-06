@@ -14,8 +14,18 @@ export default function ModulesDao() {
   function findModuleById(moduleId) {
     return model.findById(moduleId);
   }
+  function deleteModulesForCourse(courseId) {
+    return model.deleteMany({ course: courseId });
+  }
   function updateModule(moduleId, moduleUpdates) {
     return model.updateOne({ _id: moduleId }, { $set: moduleUpdates });
   }
-  return { findModulesForCourse, createModule, deleteModule, findModuleById, updateModule };
+  return {
+    findModulesForCourse,
+    createModule,
+    deleteModule,
+    deleteModulesForCourse,
+    findModuleById,
+    updateModule,
+  };
 }

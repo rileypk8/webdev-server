@@ -1,6 +1,6 @@
 import { v4 as uuidv4 } from "uuid";
 import model from "./model";
-export default function UsersDao(db) {
+export default function UsersDao() {
   const findAllUsers = () => model.find();
   const findUsersByRole = (role) => model.find({ role });
   const findUsersByPartialName = (partialName) => {
@@ -39,14 +39,6 @@ export default function UsersDao(db) {
     const { password, ...rest } = created.toObject();
     return rest;
   };
-  const findUsersForCourse = (courseId) =>
-    model.find({
-      _id: {
-        $in: db.enrollments
-          .filter((enrollment) => enrollment.course === courseId)
-          .map((enrollment) => enrollment.user),
-      },
-    });
   return {
     createUser,
     findAllUsers,
@@ -57,6 +49,5 @@ export default function UsersDao(db) {
     findUserByCredentials,
     updateUser,
     deleteUser,
-    findUsersForCourse,
   };
 }

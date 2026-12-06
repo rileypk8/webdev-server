@@ -1,7 +1,7 @@
 import type { Express, Request, Response } from "express";
 import UsersDao from "./dao";
-export default function UserRoutes(app: Express, db) {
-  const dao = UsersDao(db);
+export default function UserRoutes(app: Express) {
+  const dao = UsersDao();
   const isFacultyOrAdmin = (user) => user?.role === "FACULTY" || user?.role === "ADMIN";
   const requireFacultyOrAdmin = (req: Request, res: Response) => {
     const currentUser = req.session["currentUser"];
@@ -66,9 +66,6 @@ export default function UserRoutes(app: Express, db) {
   const signout = async (req: Request, res: Response) => {
     req.session.destroy(() => res.sendStatus(200));
   };
-  const findUsersForCourse = async (req: Request, res: Response) => {
-    res.json(await dao.findUsersForCourse(req.params.courseId));
-  };
   const findAllUsers = async (req: Request, res: Response) => {
     const { role, name } = req.query;
     if (role) {
@@ -112,7 +109,6 @@ export default function UserRoutes(app: Express, db) {
   app.post("/api/users/signin", signin);
   app.post("/api/users/signout", signout);
   app.get("/api/users/profile", profile);
-  app.get("/api/courses/:courseId/users", findUsersForCourse);
   app.get("/api/users", findAllUsers);
   app.get("/api/users/:userId", findUserById);
   app.post("/api/users", createUser);

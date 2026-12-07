@@ -7,7 +7,10 @@ const schema = new mongoose.Schema(
     attempt: Number,
     submittedAt: Date,
     score: Number,
-    answers: [{ question: String, answer: String, correct: Boolean }],
+    // points is a grader's override of the points the answer earned
+    answers: [
+      { question: String, answer: String, correct: Boolean, points: Number },
+    ],
   },
   { collection: "quizAttempts" },
 );

@@ -1,7 +1,8 @@
 import type { Express, Request, Response } from "express";
 import QuizzesDao from "../Quizzes/dao";
-import gradeQuiz, { canShowCorrect, solutionsFor } from "../Quizzes/grade";
-import { canEditQuizzes } from "../Quizzes/access";
+import gradeQuiz, { canShowCorrect, scoreAttempt, solutionsFor } from "../Quizzes/grade";
+import UserModel from "../Users/model";
+import { canGradeQuizzes } from "../Quizzes/access";
 import AttemptsDao from "./dao";
 
 // grace for the network between the browser's timer and the server's
@@ -17,7 +18,7 @@ export default function QuizAttemptRoutes(app: Express) {
       res.sendStatus(401);
       return;
     }
-    if (!canEditQuizzes(currentUser)) {
+    if (!canGradeQuizzes(currentUser)) {
       res.sendStatus(403);
       return;
     }
@@ -55,8 +56,8 @@ export default function QuizAttemptRoutes(app: Express) {
       res.sendStatus(401);
       return null;
     }
-    // faculty preview instead of taking
-    if (canEditQuizzes(currentUser)) {
+    // graders preview instead of taking
+    if (canGradeQuizzes(currentUser)) {
       res.sendStatus(403);
       return null;
     }
@@ -158,7 +159,76 @@ export default function QuizAttemptRoutes(app: Express) {
     );
   };
 
+  // every student's latest attempt, for graders
+  const findAttemptsForQuiz = async (req: Request, res: Response) => {
+    const currentUser = req.session["currentUser"];
+    if (!currentUser) {
+      res.sendStatus(401);
+      return;
+    }
+    if (!canGradeQuizzes(currentUser)) {
+      res.sendStatus(403);
+      return;
+    }
+    const quiz = await quizzesDao.findQuizById(req.params.quizId);
+    if (!quiz) {
+      res.status(404).json({ message: `Can't find ${req.params.quizId}` });
+      return;
+    }
+    const attempts = await dao.findAttemptsForQuiz(quiz._id);
+    const users = await UserModel.find(
+      { _id: { $in: [...new Set(attempts.map((a) => a.user))] } },
+      "username firstName lastName",
+    );
+    const students = users.map((user) => {
+      const mine = attempts.filter((a) => a.user === user._id);
+      return { user, count: mine.length, latest: mine[mine.length - 1] };
+    });
+    res.json({ students, solutions: solutionsFor(quiz) });
+  };
+
+  // a grader sets the points an answer earned, or clears it with null
+  const setAnswerPoints = async (req: Request, res: Response) => {
+    const currentUser = req.session["currentUser"];
+    if (!currentUser) {
+      res.sendStatus(401);
+      return;
+    }
+    if (!canGradeQuizzes(currentUser)) {
+      res.sendStatus(403);
+      return;
+    }
+    const { quizId, attemptId, questionId } = req.params;
+    const quiz = await quizzesDao.findQuizById(quizId);
+    const attempt = await dao.findAttemptById(attemptId);
+    const question = quiz?.questions.find((q) => q._id === questionId);
+    const answer = attempt?.answers.find((a) => a.question === questionId);
+    if (!quiz || !attempt || attempt.quiz !== quizId || !question || !answer) {
+      res.status(404).json({ message: "Can't find that answer" });
+      return;
+    }
+    const { points } = req.body;
+    if (
+      points !== null &&
+      !(typeof points === "number" && points >= 0 && points <= question.points)
+    ) {
+      res
+        .status(400)
+        .json({ message: `Points must be from 0 to ${question.points}` });
+      return;
+    }
+    answer.points = points ?? undefined;
+    attempt.score = scoreAttempt(quiz, attempt.answers);
+    await attempt.save();
+    res.json(attempt);
+  };
+
   app.post("/api/quizzes/:quizId/preview", previewQuiz);
+  app.get("/api/quizzes/:quizId/attempts", findAttemptsForQuiz);
+  app.put(
+    "/api/quizzes/:quizId/attempts/:attemptId/answers/:questionId",
+    setAnswerPoints,
+  );
   app.post("/api/quizzes/:quizId/attempts/start", startAttempt);
   app.post("/api/quizzes/:quizId/attempts", submitAttempt);
   app.get("/api/quizzes/:quizId/attempts/current", findMyAttempts);

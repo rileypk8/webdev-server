@@ -52,3 +52,15 @@ export function canShowCorrect(quiz, attemptsUsed: number, now = new Date()) {
       return false;
   }
 }
+
+// the points an answer earned: the grader's override, else full or none
+export const pointsFor = (question, answer) =>
+  answer?.points ?? (answer?.correct ? question.points : 0);
+
+export function scoreAttempt(quiz, answers) {
+  return quiz.questions.reduce(
+    (sum, question) =>
+      sum + pointsFor(question, answers.find((a) => a.question === question._id)),
+    0,
+  );
+}

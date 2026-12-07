@@ -21,7 +21,15 @@ export default function QuizAttemptsDao() {
   function deleteAttemptsForQuizzes(quizIds) {
     return model.deleteMany({ quiz: { $in: quizIds } });
   }
+  function findAttemptsForQuiz(quizId) {
+    return model.find({ quiz: quizId }).sort({ attempt: 1 });
+  }
+  function findAttemptById(attemptId) {
+    return model.findById(attemptId);
+  }
   return {
+    findAttemptsForQuiz,
+    findAttemptById,
     countAttempts,
     findLatestAttempt,
     findLatestAttemptsForQuizzes,

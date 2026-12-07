@@ -42,6 +42,91 @@
     ]
   },
   {
+    "_id": "attempt-captain-muppet-1",
+    "quiz": "sample-muppet-trivia",
+    "user": "345",
+    "attempt": 1,
+    "submittedAt": {
+      "$date": "2026-12-03T16:20:00.000Z"
+    },
+    "score": 14,
+    "answers": [
+      {
+        "question": "s1",
+        "answer": "a1",
+        "correct": true
+      },
+      {
+        "question": "s2",
+        "answer": "b1",
+        "correct": true
+      },
+      {
+        "question": "s3",
+        "answer": "true",
+        "correct": true
+      },
+      {
+        "question": "s4",
+        "answer": "false",
+        "correct": true
+      },
+      {
+        "question": "s5",
+        "answer": "Beer",
+        "correct": false,
+        "points": 2
+      },
+      {
+        "question": "s6",
+        "answer": "Rat",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "_id": "attempt-dark-knight-muppet-1",
+    "quiz": "sample-muppet-trivia",
+    "user": "234",
+    "attempt": 1,
+    "submittedAt": {
+      "$date": "2026-12-04T19:45:00.000Z"
+    },
+    "score": 10,
+    "answers": [
+      {
+        "question": "s1",
+        "answer": "a2",
+        "correct": false
+      },
+      {
+        "question": "s2",
+        "answer": "b1",
+        "correct": true
+      },
+      {
+        "question": "s3",
+        "answer": "false",
+        "correct": false
+      },
+      {
+        "question": "s4",
+        "answer": "false",
+        "correct": true
+      },
+      {
+        "question": "s5",
+        "answer": "a bear",
+        "correct": true
+      },
+      {
+        "question": "s6",
+        "answer": "rat",
+        "correct": true
+      }
+    ]
+  },
+  {
     "_id": "attempt-captain-closed-1",
     "quiz": "demo-closed",
     "user": "345",

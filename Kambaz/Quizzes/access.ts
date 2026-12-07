@@ -36,6 +36,10 @@ export function cleanQuiz(quiz) {
   return cleaned;
 }
 
+// graders also include TAs, who can't edit quizzes
+export const canGradeQuizzes = (user) =>
+  canEditQuizzes(user) || user?.role === "TA";
+
 // what a student may see: no correct answers and no access code
 export function withoutAnswers(quiz) {
   const { accessCode, questions, ...rest } = quiz.toObject();

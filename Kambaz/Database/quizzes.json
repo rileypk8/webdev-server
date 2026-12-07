@@ -136,6 +136,84 @@
     ]
   },
   {
+    "course": "RS101",
+    "published": true,
+    "quizType": "GRADED_QUIZ",
+    "assignmentGroup": "QUIZZES",
+    "shuffleAnswers": true,
+    "timeLimit": 20,
+    "multipleAttempts": false,
+    "howManyAttempts": 1,
+    "showCorrectAnswers": "IMMEDIATELY",
+    "accessCode": "",
+    "oneQuestionAtATime": true,
+    "webcamRequired": false,
+    "lockQuestionsAfterAnswering": true,
+    "_id": "demo-locked",
+    "title": "Demo: Locked & Timed",
+    "description": "",
+    "dueDate": {
+      "$date": "2027-06-01T17:00:00.000Z"
+    },
+    "availableDate": {
+      "$date": "2026-12-01T14:00:00.000Z"
+    },
+    "untilDate": {
+      "$date": "2027-12-31T17:00:00.000Z"
+    },
+    "questions": [
+      {
+        "_id": "l1",
+        "type": "MULTIPLE_CHOICE",
+        "title": "Capital",
+        "points": 1,
+        "question": "<p>What is the capital of France?</p>",
+        "choices": [
+          {
+            "_id": "a",
+            "text": "Paris",
+            "correct": true
+          },
+          {
+            "_id": "b",
+            "text": "Lyon",
+            "correct": false
+          },
+          {
+            "_id": "c",
+            "text": "Nice",
+            "correct": false
+          }
+        ],
+        "correctAnswer": true,
+        "possibleAnswers": []
+      },
+      {
+        "_id": "l2",
+        "type": "TRUE_FALSE",
+        "title": "Water",
+        "points": 1,
+        "question": "<p>Water boils at 100&deg;C at sea level.</p>",
+        "choices": [],
+        "correctAnswer": true,
+        "possibleAnswers": []
+      },
+      {
+        "_id": "l3",
+        "type": "FILL_IN_BLANK",
+        "title": "Legs",
+        "points": 1,
+        "question": "<p>A spider has ____ legs (digit).</p>",
+        "choices": [],
+        "correctAnswer": true,
+        "possibleAnswers": [
+          "8",
+          "eight"
+        ]
+      }
+    ]
+  },
+  {
     "_id": "demo-upcoming",
     "course": "RS101",
     "published": true,

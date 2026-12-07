@@ -1,37 +1,72 @@
 import type { Express, Request, Response } from "express";
 import QuizzesDao from "./dao";
 import QuizAttemptsDao from "../QuizAttempts/dao";
+import { canEditQuizzes, cleanQuiz, quizForUser } from "./access";
 export default function QuizRoutes(app: Express) {
   const dao = QuizzesDao();
   const attemptsDao = QuizAttemptsDao();
+
+  // 401 when signed out, 403 when not faculty
+  const requireEditor = (req: Request, res: Response) => {
+    const currentUser = req.session["currentUser"];
+    if (!currentUser) {
+      res.sendStatus(401);
+      return false;
+    }
+    if (!canEditQuizzes(currentUser)) {
+      res.sendStatus(403);
+      return false;
+    }
+    return true;
+  };
+
   const findQuizzesForCourse = async (req: Request, res: Response) => {
-    res.json(await dao.findQuizzesForCourse(req.params.courseId));
+    const currentUser = req.session["currentUser"];
+    const quizzes = await dao.findQuizzesForCourse(req.params.courseId);
+    res.json(
+      canEditQuizzes(currentUser)
+        ? quizzes
+        : quizzes.filter((q) => q.published).map((q) => quizForUser(q, currentUser)),
+    );
   };
   const createQuizForCourse = async (req: Request, res: Response) => {
-    const created = await dao.createQuiz({
-      ...req.body,
-      course: req.params.courseId,
-    });
-    res.json(created);
+    if (!requireEditor(req, res)) return;
+    try {
+      const created = await dao.createQuiz({
+        ...cleanQuiz(req.body),
+        course: req.params.courseId,
+      });
+      res.json(created);
+    } catch (e) {
+      res.status(400).json({ message: e.message });
+    }
   };
   const findQuizById = async (req: Request, res: Response) => {
+    const currentUser = req.session["currentUser"];
     const quiz = await dao.findQuizById(req.params.quizId);
-    if (!quiz) {
+    if (!quiz || (!quiz.published && !canEditQuizzes(currentUser))) {
       res.status(404).json({ message: `Can't find ${req.params.quizId}` });
       return;
     }
-    res.json(quiz);
+    res.json(quizForUser(quiz, currentUser));
   };
   const updateQuiz = async (req: Request, res: Response) => {
+    if (!requireEditor(req, res)) return;
     const { quizId } = req.params;
     if (!(await dao.findQuizById(quizId))) {
       res.status(404).json({ message: `Can't find ${quizId}` });
       return;
     }
-    await dao.updateQuiz(quizId, req.body);
+    try {
+      await dao.updateQuiz(quizId, cleanQuiz(req.body));
+    } catch (e) {
+      res.status(400).json({ message: e.message });
+      return;
+    }
     res.json(await dao.findQuizById(quizId));
   };
   const deleteQuiz = async (req: Request, res: Response) => {
+    if (!requireEditor(req, res)) return;
     const { quizId } = req.params;
     if (!(await dao.findQuizById(quizId))) {
       res.status(404).json({ message: `Can't find ${quizId}` });

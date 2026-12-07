@@ -23,3 +23,32 @@ export default function gradeQuiz(quiz, answers: Record<string, string>) {
   );
   return { score, answers: graded };
 }
+
+// the correct answer of each question, as text
+export function solutionsFor(quiz): Record<string, string> {
+  const solutions = {};
+  for (const question of quiz.questions) {
+    solutions[question._id] =
+      question.type === "MULTIPLE_CHOICE"
+        ? question.choices.filter((c) => c.correct).map((c) => c.text).join(" / ")
+        : question.type === "TRUE_FALSE"
+          ? question.correctAnswer ? "True" : "False"
+          : question.possibleAnswers.join(" / ");
+  }
+  return solutions;
+}
+
+// whether a student may see the correct answers after an attempt
+export function canShowCorrect(quiz, attemptsUsed: number, now = new Date()) {
+  const allowed = quiz.multipleAttempts ? quiz.howManyAttempts : 1;
+  switch (quiz.showCorrectAnswers) {
+    case "IMMEDIATELY":
+      return true;
+    case "AFTER_LAST_ATTEMPT":
+      return attemptsUsed >= allowed;
+    case "AFTER_DUE_DATE":
+      return !!quiz.dueDate && now > quiz.dueDate;
+    default:
+      return false;
+  }
+}

@@ -506,5 +506,187 @@
         ]
       }
     ]
+  },
+  {
+    "course": "RS101",
+    "published": true,
+    "quizType": "GRADED_QUIZ",
+    "assignmentGroup": "QUIZZES",
+    "shuffleAnswers": true,
+    "timeLimit": 20,
+    "multipleAttempts": false,
+    "howManyAttempts": 1,
+    "showCorrectAnswers": "IMMEDIATELY",
+    "accessCode": "",
+    "oneQuestionAtATime": true,
+    "webcamRequired": false,
+    "lockQuestionsAfterAnswering": false,
+    "_id": "demo-shuffled",
+    "title": "Demo: Shuffled Answers",
+    "description": "",
+    "dueDate": {
+      "$date": "2027-06-01T17:00:00.000Z"
+    },
+    "availableDate": {
+      "$date": "2026-12-01T14:00:00.000Z"
+    },
+    "untilDate": {
+      "$date": "2027-12-31T17:00:00.000Z"
+    },
+    "questions": [
+      {
+        "_id": "q1",
+        "type": "MULTIPLE_CHOICE",
+        "title": "First",
+        "points": 1,
+        "question": "<p>The NATO phonetic alphabet starts with which word?</p>",
+        "choices": [
+          {
+            "_id": "a",
+            "text": "Alpha",
+            "correct": true
+          },
+          {
+            "_id": "b",
+            "text": "Bravo",
+            "correct": false
+          },
+          {
+            "_id": "c",
+            "text": "Charlie",
+            "correct": false
+          },
+          {
+            "_id": "d",
+            "text": "Delta",
+            "correct": false
+          }
+        ],
+        "correctAnswer": true,
+        "possibleAnswers": []
+      },
+      {
+        "_id": "q2",
+        "type": "MULTIPLE_CHOICE",
+        "title": "Smallest",
+        "points": 1,
+        "question": "<p>Which number is the smallest?</p>",
+        "choices": [
+          {
+            "_id": "a",
+            "text": "One",
+            "correct": true
+          },
+          {
+            "_id": "b",
+            "text": "Two",
+            "correct": false
+          },
+          {
+            "_id": "c",
+            "text": "Three",
+            "correct": false
+          },
+          {
+            "_id": "d",
+            "text": "Four",
+            "correct": false
+          }
+        ],
+        "correctAnswer": true,
+        "possibleAnswers": []
+      }
+    ]
+  },
+  {
+    "course": "RS101",
+    "published": true,
+    "quizType": "GRADED_QUIZ",
+    "assignmentGroup": "QUIZZES",
+    "shuffleAnswers": false,
+    "timeLimit": 20,
+    "multipleAttempts": false,
+    "howManyAttempts": 1,
+    "showCorrectAnswers": "IMMEDIATELY",
+    "accessCode": "",
+    "oneQuestionAtATime": true,
+    "webcamRequired": false,
+    "lockQuestionsAfterAnswering": false,
+    "_id": "demo-fixed",
+    "title": "Demo: Fixed Answer Order",
+    "description": "",
+    "dueDate": {
+      "$date": "2027-06-01T17:00:00.000Z"
+    },
+    "availableDate": {
+      "$date": "2026-12-01T14:00:00.000Z"
+    },
+    "untilDate": {
+      "$date": "2027-12-31T17:00:00.000Z"
+    },
+    "questions": [
+      {
+        "_id": "q1",
+        "type": "MULTIPLE_CHOICE",
+        "title": "First",
+        "points": 1,
+        "question": "<p>The NATO phonetic alphabet starts with which word?</p>",
+        "choices": [
+          {
+            "_id": "a",
+            "text": "Alpha",
+            "correct": true
+          },
+          {
+            "_id": "b",
+            "text": "Bravo",
+            "correct": false
+          },
+          {
+            "_id": "c",
+            "text": "Charlie",
+            "correct": false
+          },
+          {
+            "_id": "d",
+            "text": "Delta",
+            "correct": false
+          }
+        ],
+        "correctAnswer": true,
+        "possibleAnswers": []
+      },
+      {
+        "_id": "q2",
+        "type": "MULTIPLE_CHOICE",
+        "title": "Smallest",
+        "points": 1,
+        "question": "<p>Which number is the smallest?</p>",
+        "choices": [
+          {
+            "_id": "a",
+            "text": "One",
+            "correct": true
+          },
+          {
+            "_id": "b",
+            "text": "Two",
+            "correct": false
+          },
+          {
+            "_id": "c",
+            "text": "Three",
+            "correct": false
+          },
+          {
+            "_id": "d",
+            "text": "Four",
+            "correct": false
+          }
+        ],
+        "correctAnswer": true,
+        "possibleAnswers": []
+      }
+    ]
   }
 ]

@@ -134,5 +134,207 @@
         ]
       }
     ]
+  },
+  {
+    "_id": "demo-upcoming",
+    "course": "RS101",
+    "published": true,
+    "quizType": "GRADED_QUIZ",
+    "assignmentGroup": "QUIZZES",
+    "shuffleAnswers": true,
+    "timeLimit": 20,
+    "multipleAttempts": false,
+    "howManyAttempts": 1,
+    "showCorrectAnswers": "IMMEDIATELY",
+    "accessCode": "",
+    "oneQuestionAtATime": true,
+    "webcamRequired": false,
+    "lockQuestionsAfterAnswering": false,
+    "title": "Demo: Not Yet Available",
+    "description": "",
+    "dueDate": {
+      "$date": "2030-01-15T17:00:00.000Z"
+    },
+    "availableDate": {
+      "$date": "2030-01-01T14:00:00.000Z"
+    },
+    "untilDate": {
+      "$date": "2030-02-01T17:00:00.000Z"
+    },
+    "questions": [
+      {
+        "_id": "u1",
+        "type": "TRUE_FALSE",
+        "title": "Sun",
+        "points": 1,
+        "question": "<p>The Sun is a star.</p>",
+        "choices": [],
+        "correctAnswer": true,
+        "possibleAnswers": []
+      },
+      {
+        "_id": "u2",
+        "type": "FILL_IN_BLANK",
+        "title": "Planet",
+        "points": 1,
+        "question": "<p>The planet closest to the Sun is ____.</p>",
+        "choices": [],
+        "correctAnswer": true,
+        "possibleAnswers": [
+          "Mercury"
+        ]
+      }
+    ]
+  },
+  {
+    "_id": "demo-closed",
+    "course": "RS101",
+    "published": true,
+    "quizType": "GRADED_QUIZ",
+    "assignmentGroup": "QUIZZES",
+    "shuffleAnswers": true,
+    "timeLimit": 20,
+    "multipleAttempts": false,
+    "howManyAttempts": 1,
+    "showCorrectAnswers": "IMMEDIATELY",
+    "accessCode": "",
+    "oneQuestionAtATime": true,
+    "webcamRequired": false,
+    "lockQuestionsAfterAnswering": false,
+    "title": "Demo: Closed",
+    "description": "",
+    "dueDate": {
+      "$date": "2026-02-15T17:00:00.000Z"
+    },
+    "availableDate": {
+      "$date": "2026-01-15T14:00:00.000Z"
+    },
+    "untilDate": {
+      "$date": "2026-03-01T17:00:00.000Z"
+    },
+    "questions": [
+      {
+        "_id": "c1",
+        "type": "MULTIPLE_CHOICE",
+        "title": "Largest",
+        "points": 2,
+        "question": "<p>Which is the largest ocean?</p>",
+        "choices": [
+          {
+            "_id": "a",
+            "text": "Atlantic",
+            "correct": false
+          },
+          {
+            "_id": "b",
+            "text": "Pacific",
+            "correct": true
+          },
+          {
+            "_id": "c",
+            "text": "Indian",
+            "correct": false
+          }
+        ],
+        "correctAnswer": true,
+        "possibleAnswers": []
+      },
+      {
+        "_id": "c2",
+        "type": "FILL_IN_BLANK",
+        "title": "Rainbow",
+        "points": 1,
+        "question": "<p>A rainbow has ____ main colors (digit).</p>",
+        "choices": [],
+        "correctAnswer": true,
+        "possibleAnswers": [
+          "7",
+          "seven"
+        ]
+      }
+    ]
+  },
+  {
+    "_id": "demo-exhausted",
+    "course": "RS101",
+    "published": true,
+    "quizType": "GRADED_QUIZ",
+    "assignmentGroup": "QUIZZES",
+    "shuffleAnswers": true,
+    "timeLimit": 20,
+    "multipleAttempts": true,
+    "howManyAttempts": 3,
+    "showCorrectAnswers": "AFTER_LAST_ATTEMPT",
+    "accessCode": "",
+    "oneQuestionAtATime": true,
+    "webcamRequired": false,
+    "lockQuestionsAfterAnswering": false,
+    "title": "Demo: Attempts Used Up",
+    "description": "",
+    "dueDate": {
+      "$date": "2027-06-01T17:00:00.000Z"
+    },
+    "availableDate": {
+      "$date": "2026-12-01T14:00:00.000Z"
+    },
+    "untilDate": {
+      "$date": "2027-12-31T17:00:00.000Z"
+    },
+    "questions": [
+      {
+        "_id": "x1",
+        "type": "MULTIPLE_CHOICE",
+        "title": "Prime",
+        "points": 2,
+        "question": "<p>Which of these is a prime number?</p>",
+        "choices": [
+          {
+            "_id": "a",
+            "text": "9",
+            "correct": false
+          },
+          {
+            "_id": "b",
+            "text": "11",
+            "correct": true
+          },
+          {
+            "_id": "c",
+            "text": "15",
+            "correct": false
+          },
+          {
+            "_id": "d",
+            "text": "21",
+            "correct": false
+          }
+        ],
+        "correctAnswer": true,
+        "possibleAnswers": []
+      },
+      {
+        "_id": "x2",
+        "type": "TRUE_FALSE",
+        "title": "Zero",
+        "points": 1,
+        "question": "<p>Zero is an even number.</p>",
+        "choices": [],
+        "correctAnswer": true,
+        "possibleAnswers": []
+      },
+      {
+        "_id": "x3",
+        "type": "FILL_IN_BLANK",
+        "title": "Triangle",
+        "points": 1,
+        "question": "<p>A triangle has ____ sides (digit).</p>",
+        "choices": [],
+        "correctAnswer": true,
+        "possibleAnswers": [
+          "3",
+          "three"
+        ]
+      }
+    ]
   }
 ]

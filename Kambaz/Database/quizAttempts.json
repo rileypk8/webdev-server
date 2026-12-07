@@ -40,5 +40,108 @@
         "correct": false
       }
     ]
+  },
+  {
+    "_id": "attempt-captain-closed-1",
+    "quiz": "demo-closed",
+    "user": "345",
+    "attempt": 1,
+    "submittedAt": {
+      "$date": "2026-02-10T16:00:00.000Z"
+    },
+    "score": 3,
+    "answers": [
+      {
+        "question": "c1",
+        "answer": "b",
+        "correct": true
+      },
+      {
+        "question": "c2",
+        "answer": "Seven",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "_id": "attempt-dark-knight-exhausted-1",
+    "quiz": "demo-exhausted",
+    "user": "234",
+    "attempt": 1,
+    "submittedAt": {
+      "$date": "2026-12-03T14:00:00.000Z"
+    },
+    "score": 0,
+    "answers": [
+      {
+        "question": "x1",
+        "answer": "a",
+        "correct": false
+      },
+      {
+        "question": "x2",
+        "answer": "false",
+        "correct": false
+      },
+      {
+        "question": "x3",
+        "answer": "4",
+        "correct": false
+      }
+    ]
+  },
+  {
+    "_id": "attempt-dark-knight-exhausted-2",
+    "quiz": "demo-exhausted",
+    "user": "234",
+    "attempt": 2,
+    "submittedAt": {
+      "$date": "2026-12-04T14:00:00.000Z"
+    },
+    "score": 2,
+    "answers": [
+      {
+        "question": "x1",
+        "answer": "c",
+        "correct": false
+      },
+      {
+        "question": "x2",
+        "answer": "true",
+        "correct": true
+      },
+      {
+        "question": "x3",
+        "answer": "three",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "_id": "attempt-dark-knight-exhausted-3",
+    "quiz": "demo-exhausted",
+    "user": "234",
+    "attempt": 3,
+    "submittedAt": {
+      "$date": "2026-12-05T14:00:00.000Z"
+    },
+    "score": 3,
+    "answers": [
+      {
+        "question": "x1",
+        "answer": "b",
+        "correct": true
+      },
+      {
+        "question": "x2",
+        "answer": "true",
+        "correct": true
+      },
+      {
+        "question": "x3",
+        "answer": "4",
+        "correct": false
+      }
+    ]
   }
 ]

@@ -15,5 +15,6 @@
   { "_id": "14", "user": "789", "course": "RS103" },
   { "_id": "15", "user": "890", "course": "RS103" },
   { "_id": "16", "user": "234", "course": "RS103" },
-  { "_id": "17", "user": "567", "course": "RS102" }
+  { "_id": "17", "user": "567", "course": "RS102" },
+  { "_id": "18", "user": "789", "course": "RS101" }
 ]

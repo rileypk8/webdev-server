@@ -1,0 +1,59 @@
+[
+  {
+    "_id": "sample-muppet-trivia",
+    "course": "RS101",
+    "title": "Sample Quiz: Muppet Trivia",
+    "description": "<p>Answer each question, then <b>submit</b>. You get <i>two</i> attempts.</p>",
+    "published": true,
+    "quizType": "GRADED_QUIZ",
+    "assignmentGroup": "QUIZZES",
+    "shuffleAnswers": true,
+    "timeLimit": 20,
+    "multipleAttempts": true,
+    "howManyAttempts": 2,
+    "showCorrectAnswers": "IMMEDIATELY",
+    "accessCode": "",
+    "oneQuestionAtATime": true,
+    "webcamRequired": false,
+    "lockQuestionsAfterAnswering": false,
+    "dueDate": { "$date": "2027-05-01T17:00:00.000Z" },
+    "availableDate": { "$date": "2026-12-01T14:00:00.000Z" },
+    "untilDate": { "$date": "2027-06-01T17:00:00.000Z" },
+    "questions": [
+      {
+        "_id": "s1",
+        "type": "MULTIPLE_CHOICE",
+        "title": "Frog",
+        "points": 4,
+        "question": "<p>What color is Kermit the Frog?</p>",
+        "choices": [
+          { "_id": "a", "text": "Green", "correct": true },
+          { "_id": "b", "text": "Blue", "correct": false },
+          { "_id": "c", "text": "Pink", "correct": false }
+        ],
+        "correctAnswer": true,
+        "possibleAnswers": []
+      },
+      {
+        "_id": "s2",
+        "type": "TRUE_FALSE",
+        "title": "Pig",
+        "points": 3,
+        "question": "<p>Miss Piggy is a <b>pig</b>.</p>",
+        "choices": [],
+        "correctAnswer": true,
+        "possibleAnswers": []
+      },
+      {
+        "_id": "s3",
+        "type": "FILL_IN_BLANK",
+        "title": "Bear",
+        "points": 3,
+        "question": "<p>Fozzie is a ____ (animal).</p>",
+        "choices": [],
+        "correctAnswer": true,
+        "possibleAnswers": ["Bear"]
+      }
+    ]
+  }
+]

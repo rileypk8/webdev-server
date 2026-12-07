@@ -1,7 +1,9 @@
 import type { Express, Request, Response } from "express";
 import QuizzesDao from "./dao";
+import QuizAttemptsDao from "../QuizAttempts/dao";
 export default function QuizRoutes(app: Express) {
   const dao = QuizzesDao();
+  const attemptsDao = QuizAttemptsDao();
   const findQuizzesForCourse = async (req: Request, res: Response) => {
     res.json(await dao.findQuizzesForCourse(req.params.courseId));
   };
@@ -35,6 +37,7 @@ export default function QuizRoutes(app: Express) {
       res.status(404).json({ message: `Can't find ${quizId}` });
       return;
     }
+    await attemptsDao.deleteAttemptsForQuizzes([quizId]);
     await dao.deleteQuiz(quizId);
     res.sendStatus(200);
   };

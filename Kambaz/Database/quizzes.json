@@ -141,11 +141,11 @@
     "quizType": "GRADED_QUIZ",
     "assignmentGroup": "QUIZZES",
     "shuffleAnswers": true,
-    "timeLimit": 20,
-    "multipleAttempts": false,
-    "howManyAttempts": 1,
-    "showCorrectAnswers": "IMMEDIATELY",
-    "accessCode": "",
+    "timeLimit": 2,
+    "multipleAttempts": true,
+    "howManyAttempts": 2,
+    "showCorrectAnswers": "AFTER_LAST_ATTEMPT",
+    "accessCode": "finale",
     "oneQuestionAtATime": true,
     "webcamRequired": false,
     "lockQuestionsAfterAnswering": true,
@@ -209,6 +209,98 @@
         "possibleAnswers": [
           "8",
           "eight"
+        ]
+      },
+      {
+        "_id": "l4",
+        "type": "MULTIPLE_CHOICE",
+        "title": "Planet",
+        "points": 2,
+        "question": "<p>Which is the largest planet in the solar system?</p>",
+        "choices": [
+          {
+            "_id": "a",
+            "text": "Mars",
+            "correct": false
+          },
+          {
+            "_id": "b",
+            "text": "Jupiter",
+            "correct": true
+          },
+          {
+            "_id": "c",
+            "text": "Saturn",
+            "correct": false
+          },
+          {
+            "_id": "d",
+            "text": "Venus",
+            "correct": false
+          }
+        ],
+        "correctAnswer": true,
+        "possibleAnswers": []
+      },
+      {
+        "_id": "l5",
+        "type": "TRUE_FALSE",
+        "title": "Wall",
+        "points": 1,
+        "question": "<p>The Great Wall of China is visible from the Moon with the naked eye.</p>",
+        "choices": [],
+        "correctAnswer": false,
+        "possibleAnswers": []
+      },
+      {
+        "_id": "l6",
+        "type": "FILL_IN_BLANK",
+        "title": "Gold",
+        "points": 2,
+        "question": "<p>The chemical symbol for gold is ____.</p>",
+        "choices": [],
+        "correctAnswer": true,
+        "possibleAnswers": [
+          "Au"
+        ]
+      },
+      {
+        "_id": "l7",
+        "type": "MULTIPLE_CHOICE",
+        "title": "Browser",
+        "points": 1,
+        "question": "<p>Which language runs natively in the browser?</p>",
+        "choices": [
+          {
+            "_id": "a",
+            "text": "Python",
+            "correct": false
+          },
+          {
+            "_id": "b",
+            "text": "JavaScript",
+            "correct": true
+          },
+          {
+            "_id": "c",
+            "text": "Rust",
+            "correct": false
+          }
+        ],
+        "correctAnswer": true,
+        "possibleAnswers": []
+      },
+      {
+        "_id": "l8",
+        "type": "FILL_IN_BLANK",
+        "title": "Continents",
+        "points": 1,
+        "question": "<p>The Earth has ____ continents (digit).</p>",
+        "choices": [],
+        "correctAnswer": true,
+        "possibleAnswers": [
+          "7",
+          "seven"
         ]
       }
     ]

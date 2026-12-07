@@ -143,5 +143,57 @@
         "correct": false
       }
     ]
+  },
+  {
+    "_id": "attempt-thor-finale-1",
+    "quiz": "demo-locked",
+    "user": "567",
+    "attempt": 1,
+    "submittedAt": {
+      "$date": "2026-12-05T18:02:00.000Z"
+    },
+    "score": 3,
+    "answers": [
+      {
+        "question": "l1",
+        "answer": "a",
+        "correct": true
+      },
+      {
+        "question": "l2",
+        "answer": "true",
+        "correct": true
+      },
+      {
+        "question": "l3",
+        "answer": "eight",
+        "correct": true
+      },
+      {
+        "question": "l4",
+        "answer": "c",
+        "correct": false
+      },
+      {
+        "question": "l5",
+        "answer": "",
+        "correct": false
+      },
+      {
+        "question": "l6",
+        "answer": "",
+        "correct": false
+      },
+      {
+        "question": "l7",
+        "answer": "",
+        "correct": false
+      },
+      {
+        "question": "l8",
+        "answer": "",
+        "correct": false
+      }
+    ]
   }
 ]

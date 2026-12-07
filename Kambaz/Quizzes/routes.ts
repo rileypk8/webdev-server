@@ -20,6 +20,14 @@ export default function QuizRoutes(app: Express) {
     return true;
   };
 
+  const EMPTY_PUBLISH = "Add a question before publishing this quiz";
+  // a published quiz needs a question; changes are what a PUT would set
+  const publishesEmpty = (quiz, changes) => {
+    const published = changes.published ?? quiz?.published ?? false;
+    const questions = changes.questions ?? quiz?.questions ?? [];
+    return published && questions.length === 0;
+  };
+
   const findQuizzesForCourse = async (req: Request, res: Response) => {
     const currentUser = req.session["currentUser"];
     const quizzes = await dao.findQuizzesForCourse(req.params.courseId);
@@ -31,6 +39,10 @@ export default function QuizRoutes(app: Express) {
   };
   const createQuizForCourse = async (req: Request, res: Response) => {
     if (!requireEditor(req, res)) return;
+    if (publishesEmpty(null, req.body)) {
+      res.status(400).json({ message: EMPTY_PUBLISH });
+      return;
+    }
     try {
       const created = await dao.createQuiz({
         ...cleanQuiz(req.body),
@@ -57,8 +69,13 @@ export default function QuizRoutes(app: Express) {
   const updateQuiz = async (req: Request, res: Response) => {
     if (!requireEditor(req, res)) return;
     const { quizId } = req.params;
-    if (!(await dao.findQuizById(quizId))) {
+    const quiz = await dao.findQuizById(quizId);
+    if (!quiz) {
       res.status(404).json({ message: `Can't find ${quizId}` });
+      return;
+    }
+    if (publishesEmpty(quiz, req.body)) {
+      res.status(400).json({ message: EMPTY_PUBLISH });
       return;
     }
     try {

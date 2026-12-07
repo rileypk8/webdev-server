@@ -86,6 +86,15 @@ try {
   check("description sanitized", !/script|onclick|onerror|javascript:|<img/i.test(cleaned.description) && cleaned.description.includes("<b>bold</b>"));
   check("question sanitized", !/script|onerror|<img/i.test(cleaned.questions[0].question));
 
+  const empty = (await faculty("/courses/RS101/quizzes", "POST", {})).body;
+  made.push(empty._id);
+  const emptyPublish = await faculty(`/quizzes/${empty._id}`, "PUT", { published: true });
+  check("can't publish without questions", emptyPublish.status === 400 && /question/.test(emptyPublish.body?.message));
+  check("can't create published without questions", (await faculty("/courses/RS101/quizzes", "POST", { published: true })).status === 400);
+  const live = await makeQuiz({});
+  check("can't remove every question from a published quiz", (await faculty(`/quizzes/${live}`, "PUT", { questions: [] })).status === 400);
+  check("can unpublish and empty it", (await faculty(`/quizzes/${live}`, "PUT", { published: false, questions: [] })).status === 200);
+
   console.log("taking a quiz");
   const coded = await makeQuiz({ accessCode: "open", multipleAttempts: true, howManyAttempts: 2, showCorrectAnswers: "AFTER_LAST_ATTEMPT" });
   check("submit without starting is refused", (await student(`/quizzes/${coded}/attempts`, "POST", { answers: {} })).status === 403);

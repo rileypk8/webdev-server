@@ -16,43 +16,122 @@
     "oneQuestionAtATime": true,
     "webcamRequired": false,
     "lockQuestionsAfterAnswering": false,
-    "dueDate": { "$date": "2027-05-01T17:00:00.000Z" },
-    "availableDate": { "$date": "2026-12-01T14:00:00.000Z" },
-    "untilDate": { "$date": "2027-06-01T17:00:00.000Z" },
+    "dueDate": {
+      "$date": "2027-05-01T17:00:00.000Z"
+    },
+    "availableDate": {
+      "$date": "2026-12-01T14:00:00.000Z"
+    },
+    "untilDate": {
+      "$date": "2027-06-01T17:00:00.000Z"
+    },
     "questions": [
       {
         "_id": "s1",
         "type": "MULTIPLE_CHOICE",
         "title": "Frog",
-        "points": 4,
+        "points": 3,
         "question": "<p>What color is Kermit the Frog?</p>",
         "choices": [
-          { "_id": "a", "text": "Green", "correct": true },
-          { "_id": "b", "text": "Blue", "correct": false },
-          { "_id": "c", "text": "Pink", "correct": false }
+          {
+            "_id": "a1",
+            "text": "Green",
+            "correct": true
+          },
+          {
+            "_id": "a2",
+            "text": "Blue",
+            "correct": false
+          },
+          {
+            "_id": "a3",
+            "text": "Pink",
+            "correct": false
+          },
+          {
+            "_id": "a4",
+            "text": "Orange",
+            "correct": false
+          }
         ],
         "correctAnswer": true,
         "possibleAnswers": []
       },
       {
         "_id": "s2",
+        "type": "MULTIPLE_CHOICE",
+        "title": "Drummer",
+        "points": 3,
+        "question": "<p>Who plays the drums in <i>Dr. Teeth and the Electric Mayhem</i>?</p>",
+        "choices": [
+          {
+            "_id": "b1",
+            "text": "Animal",
+            "correct": true
+          },
+          {
+            "_id": "b2",
+            "text": "Gonzo",
+            "correct": false
+          },
+          {
+            "_id": "b3",
+            "text": "Rowlf",
+            "correct": false
+          },
+          {
+            "_id": "b4",
+            "text": "Scooter",
+            "correct": false
+          }
+        ],
+        "correctAnswer": true,
+        "possibleAnswers": []
+      },
+      {
+        "_id": "s3",
         "type": "TRUE_FALSE",
         "title": "Pig",
-        "points": 3,
+        "points": 2,
         "question": "<p>Miss Piggy is a <b>pig</b>.</p>",
         "choices": [],
         "correctAnswer": true,
         "possibleAnswers": []
       },
       {
-        "_id": "s3",
+        "_id": "s4",
+        "type": "TRUE_FALSE",
+        "title": "Balcony",
+        "points": 2,
+        "question": "<p>Statler and Waldorf are the stage managers of <i>The Muppet Show</i>.</p>",
+        "choices": [],
+        "correctAnswer": false,
+        "possibleAnswers": []
+      },
+      {
+        "_id": "s5",
         "type": "FILL_IN_BLANK",
         "title": "Bear",
         "points": 3,
         "question": "<p>Fozzie is a ____ (animal).</p>",
         "choices": [],
         "correctAnswer": true,
-        "possibleAnswers": ["Bear"]
+        "possibleAnswers": [
+          "Bear",
+          "a bear"
+        ]
+      },
+      {
+        "_id": "s6",
+        "type": "FILL_IN_BLANK",
+        "title": "Rat",
+        "points": 2,
+        "question": "<p>Rizzo is a ____ (animal).</p>",
+        "choices": [],
+        "correctAnswer": true,
+        "possibleAnswers": [
+          "Rat"
+        ]
       }
     ]
   }

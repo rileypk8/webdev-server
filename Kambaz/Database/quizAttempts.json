@@ -1,0 +1,44 @@
+[
+  {
+    "_id": "attempt-thor-muppet-1",
+    "quiz": "sample-muppet-trivia",
+    "user": "567",
+    "attempt": 1,
+    "submittedAt": {
+      "$date": "2026-12-02T15:30:00.000Z"
+    },
+    "score": 8,
+    "answers": [
+      {
+        "question": "s1",
+        "answer": "a1",
+        "correct": true
+      },
+      {
+        "question": "s2",
+        "answer": "b3",
+        "correct": false
+      },
+      {
+        "question": "s3",
+        "answer": "true",
+        "correct": true
+      },
+      {
+        "question": "s4",
+        "answer": "true",
+        "correct": false
+      },
+      {
+        "question": "s5",
+        "answer": "A BEAR",
+        "correct": true
+      },
+      {
+        "question": "s6",
+        "answer": "Mouse",
+        "correct": false
+      }
+    ]
+  }
+]

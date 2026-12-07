@@ -1,13 +1,20 @@
 import type { Express, Request, Response } from "express";
 import QuizzesDao from "./dao";
 import QuizAttemptsDao from "../QuizAttempts/dao";
-import { canEditQuizzes, canGradeQuizzes, cleanQuiz, quizForUser } from "./access";
+import {
+  NOT_ENROLLED,
+  canEditQuizzes,
+  canGradeQuizzes,
+  cleanQuiz,
+  inCourse,
+  quizForUser,
+} from "./access";
 export default function QuizRoutes(app: Express) {
   const dao = QuizzesDao();
   const attemptsDao = QuizAttemptsDao();
 
-  // 401 when signed out, 403 when not faculty
-  const requireEditor = (req: Request, res: Response) => {
+  // 401 when signed out, 403 when not faculty or not in the course
+  const requireEditor = async (req: Request, res: Response, courseId) => {
     const currentUser = req.session["currentUser"];
     if (!currentUser) {
       res.sendStatus(401);
@@ -15,6 +22,11 @@ export default function QuizRoutes(app: Express) {
     }
     if (!canEditQuizzes(currentUser)) {
       res.sendStatus(403);
+      return false;
+    }
+    // null when there is no quiz to place in a course
+    if (courseId !== null && !(await inCourse(currentUser, courseId))) {
+      res.status(403).json({ message: NOT_ENROLLED });
       return false;
     }
     return true;
@@ -30,6 +42,14 @@ export default function QuizRoutes(app: Express) {
 
   const findQuizzesForCourse = async (req: Request, res: Response) => {
     const currentUser = req.session["currentUser"];
+    if (!currentUser) {
+      res.sendStatus(401);
+      return;
+    }
+    if (!(await inCourse(currentUser, req.params.courseId))) {
+      res.status(403).json({ message: NOT_ENROLLED });
+      return;
+    }
     const quizzes = await dao.findQuizzesForCourse(req.params.courseId);
     res.json(
       canGradeQuizzes(currentUser)
@@ -38,7 +58,7 @@ export default function QuizRoutes(app: Express) {
     );
   };
   const createQuizForCourse = async (req: Request, res: Response) => {
-    if (!requireEditor(req, res)) return;
+    if (!(await requireEditor(req, res, req.params.courseId))) return;
     if (publishesEmpty(null, req.body)) {
       res.status(400).json({ message: EMPTY_PUBLISH });
       return;
@@ -55,25 +75,33 @@ export default function QuizRoutes(app: Express) {
   };
   const findQuizById = async (req: Request, res: Response) => {
     const currentUser = req.session["currentUser"];
+    if (!currentUser) {
+      res.sendStatus(401);
+      return;
+    }
     const quiz = await dao.findQuizById(req.params.quizId);
     if (!quiz || (!quiz.published && !canGradeQuizzes(currentUser))) {
       res.status(404).json({ message: `Can't find ${req.params.quizId}` });
       return;
     }
+    if (!(await inCourse(currentUser, quiz.course))) {
+      res.status(403).json({ message: NOT_ENROLLED });
+      return;
+    }
     // a student sees the questions once they have started an attempt
     const attempted =
-      !!currentUser &&
       (await attemptsDao.countAttempts(quiz._id, currentUser._id)) > 0;
     res.json(quizForUser(quiz, currentUser, attempted));
   };
   const updateQuiz = async (req: Request, res: Response) => {
-    if (!requireEditor(req, res)) return;
     const { quizId } = req.params;
     const quiz = await dao.findQuizById(quizId);
     if (!quiz) {
-      res.status(404).json({ message: `Can't find ${quizId}` });
+      if (await requireEditor(req, res, null))
+        res.status(404).json({ message: `Can't find ${quizId}` });
       return;
     }
+    if (!(await requireEditor(req, res, quiz.course))) return;
     if (publishesEmpty(quiz, req.body)) {
       res.status(400).json({ message: EMPTY_PUBLISH });
       return;
@@ -87,12 +115,14 @@ export default function QuizRoutes(app: Express) {
     res.json(await dao.findQuizById(quizId));
   };
   const deleteQuiz = async (req: Request, res: Response) => {
-    if (!requireEditor(req, res)) return;
     const { quizId } = req.params;
-    if (!(await dao.findQuizById(quizId))) {
-      res.status(404).json({ message: `Can't find ${quizId}` });
+    const quiz = await dao.findQuizById(quizId);
+    if (!quiz) {
+      if (await requireEditor(req, res, null))
+        res.status(404).json({ message: `Can't find ${quizId}` });
       return;
     }
+    if (!(await requireEditor(req, res, quiz.course))) return;
     await attemptsDao.deleteAttemptsForQuizzes([quizId]);
     await dao.deleteQuiz(quizId);
     res.sendStatus(200);

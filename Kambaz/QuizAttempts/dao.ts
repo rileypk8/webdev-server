@@ -41,6 +41,13 @@ export default function QuizAttemptsDao() {
       { new: true },
     );
   }
+  // answers so far on an open attempt, kept for when the student comes back
+  function saveAnswers(attemptId, answers) {
+    return model.updateOne(
+      { _id: attemptId, submittedAt: null },
+      { $set: { answers } },
+    );
+  }
   function deleteAttemptsForQuizzes(quizIds) {
     return model.deleteMany({ quiz: { $in: quizIds } });
   }
@@ -59,6 +66,7 @@ export default function QuizAttemptsDao() {
     findLatestAttemptsForQuizzes,
     startAttempt,
     finishAttempt,
+    saveAnswers,
     deleteAttemptsForQuizzes,
   };
 }

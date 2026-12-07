@@ -44,6 +44,13 @@ const faculty = await signin("bruce_banner", "banner123");
 const ta = await signin("black_widow", "romanoff123");
 const student = await signin("iron_man", "stark123");
 const thor = await signin("thor_odinson", "mjolnir123");
+const outsiderTa = await signin("pepper_potts", "potts123");
+// a student in no courses, removed at the end
+const outsider = session();
+const outsiderName = `quiz_test_${Date.now()}`;
+const outsiderUser = (
+  await outsider("/users/signup", "POST", { username: outsiderName, password: "pw", role: "STUDENT" })
+).body;
 
 const made = [];
 const makeQuiz = async (changes) => {
@@ -78,6 +85,13 @@ try {
   const draft = await makeQuiz({ published: false });
   check("unpublished is a 404 for students", (await student(`/quizzes/${draft}`)).status === 404);
   check("unpublished is left out of the list", !(await student("/courses/RS101/quizzes")).body.some((q) => q._id === draft));
+
+  console.log("enrollment");
+  check("signed out can't list", (await anon("/courses/RS101/quizzes")).status === 401);
+  check("student outside the course can't list", (await outsider("/courses/RS101/quizzes")).status === 403);
+  check("student outside the course can't open a quiz", (await outsider("/quizzes/sample-muppet-trivia")).status === 403);
+  check("student outside the course can't start", (await outsider("/quizzes/sample-muppet-trivia/attempts/start", "POST", {})).status === 403);
+  check("TA outside the course can't grade", (await outsiderTa("/quizzes/sample-muppet-trivia/attempts")).status === 403);
 
   console.log("editing");
   check("bad quiz type is a 400", (await faculty(`/quizzes/${draft}`, "PUT", { quizType: "BOGUS" })).status === 400);
@@ -128,13 +142,19 @@ try {
   console.log("time limit (about 20 seconds)");
   const timed = await makeQuiz({ timeLimit: 0.05, multipleAttempts: true, howManyAttempts: 2 });
   await student(`/quizzes/${timed}/attempts/start`, "POST", {});
+  const save = await student(`/quizzes/${timed}/attempts/current/answers`, "PUT", { answers: { a: "true", nope: "x" } });
+  check("answers saved while taking", save.status === 200);
+  const resumed = await student(`/quizzes/${timed}/attempts/start`, "POST", {});
+  check("resuming brings the saved answers back", JSON.stringify(resumed.body.answers) === '{"a":"true"}');
   await sleep(19000);
-  const late = await student(`/quizzes/${timed}/attempts`, "POST", { answers: { a: "true" } });
+  const late = await student(`/quizzes/${timed}/attempts`, "POST", { answers: { a: "true", b: "false" } });
   check("a late submit is refused", late.status === 403);
   const afterLate = (await student(`/quizzes/${timed}/attempts/current`)).body;
-  check("the late attempt is kept at 0", afterLate.count === 1 && afterLate.latest.score === 0);
+  check("the late attempt is graded on its saved answers", afterLate.count === 1 && afterLate.latest.score === 1);
+  check("no saving after the time runs out", (await student(`/quizzes/${timed}/attempts/current/answers`, "PUT", { answers: {} })).status === 403);
 } finally {
   for (const id of made) await faculty(`/quizzes/${id}`, "DELETE");
+  if (outsiderUser?._id) await faculty(`/users/${outsiderUser._id}`, "DELETE");
 }
 console.log(failed ? `${failed} failed` : "all passed");
 process.exit(failed ? 1 : 0);

@@ -1,4 +1,5 @@
 import sanitizeHtml from "sanitize-html";
+import EnrollmentModel from "../Enrollments/model";
 
 // FACULTY and ADMIN can edit quizzes, like isFaculty in the client
 export const canEditQuizzes = (user) =>
@@ -58,3 +59,10 @@ export function withoutAnswers(quiz, withQuestions = true) {
 
 export const quizForUser = (quiz, user, withQuestions = false) =>
   canGradeQuizzes(user) ? quiz : withoutAnswers(quiz, withQuestions);
+
+export const NOT_ENROLLED = "You're not enrolled in this course";
+
+// admins see every course; everyone else only the ones they're enrolled in
+export const inCourse = async (user, courseId) =>
+  user?.role === "ADMIN" ||
+  !!(await EnrollmentModel.exists({ user: user?._id, course: courseId }));

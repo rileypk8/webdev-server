@@ -1,7 +1,7 @@
 import type { Express, Request, Response } from "express";
 import QuizzesDao from "./dao";
 import QuizAttemptsDao from "../QuizAttempts/dao";
-import { canEditQuizzes, cleanQuiz, quizForUser } from "./access";
+import { canEditQuizzes, canGradeQuizzes, cleanQuiz, quizForUser } from "./access";
 export default function QuizRoutes(app: Express) {
   const dao = QuizzesDao();
   const attemptsDao = QuizAttemptsDao();
@@ -24,7 +24,7 @@ export default function QuizRoutes(app: Express) {
     const currentUser = req.session["currentUser"];
     const quizzes = await dao.findQuizzesForCourse(req.params.courseId);
     res.json(
-      canEditQuizzes(currentUser)
+      canGradeQuizzes(currentUser)
         ? quizzes
         : quizzes.filter((q) => q.published).map((q) => quizForUser(q, currentUser)),
     );
@@ -44,11 +44,15 @@ export default function QuizRoutes(app: Express) {
   const findQuizById = async (req: Request, res: Response) => {
     const currentUser = req.session["currentUser"];
     const quiz = await dao.findQuizById(req.params.quizId);
-    if (!quiz || (!quiz.published && !canEditQuizzes(currentUser))) {
+    if (!quiz || (!quiz.published && !canGradeQuizzes(currentUser))) {
       res.status(404).json({ message: `Can't find ${req.params.quizId}` });
       return;
     }
-    res.json(quizForUser(quiz, currentUser));
+    // a student sees the questions once they have started an attempt
+    const attempted =
+      !!currentUser &&
+      (await attemptsDao.countAttempts(quiz._id, currentUser._id)) > 0;
+    res.json(quizForUser(quiz, currentUser, attempted));
   };
   const updateQuiz = async (req: Request, res: Response) => {
     if (!requireEditor(req, res)) return;

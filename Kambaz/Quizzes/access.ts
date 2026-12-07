@@ -40,20 +40,21 @@ export function cleanQuiz(quiz) {
 export const canGradeQuizzes = (user) =>
   canEditQuizzes(user) || user?.role === "TA";
 
-// what a student may see: no correct answers and no access code
-export function withoutAnswers(quiz) {
+// what a student may see: no correct answers and no access code.
+// without questions, only each question's id and points
+export function withoutAnswers(quiz, withQuestions = true) {
   const { accessCode, questions, ...rest } = quiz.toObject();
   return {
     ...rest,
     hasAccessCode: !!accessCode,
     questions: questions.map(
-      ({ correctAnswer, possibleAnswers, choices, ...question }) => ({
-        ...question,
-        choices: choices.map(({ _id, text }) => ({ _id, text })),
-      }),
+      ({ correctAnswer, possibleAnswers, choices, ...question }) =>
+        withQuestions
+          ? { ...question, choices: choices.map(({ _id, text }) => ({ _id, text })) }
+          : { _id: question._id, points: question.points },
     ),
   };
 }
 
-export const quizForUser = (quiz, user) =>
-  canEditQuizzes(user) ? quiz : withoutAnswers(quiz);
+export const quizForUser = (quiz, user, withQuestions = false) =>
+  canGradeQuizzes(user) ? quiz : withoutAnswers(quiz, withQuestions);

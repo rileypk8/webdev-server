@@ -2,7 +2,7 @@ import type { Express, Request, Response } from "express";
 import QuizzesDao from "../Quizzes/dao";
 import gradeQuiz, { canShowCorrect, scoreAttempt, solutionsFor } from "../Quizzes/grade";
 import UserModel from "../Users/model";
-import { canGradeQuizzes } from "../Quizzes/access";
+import { canGradeQuizzes, withoutAnswers } from "../Quizzes/access";
 import AttemptsDao from "./dao";
 
 // grace for the network between the browser's timer and the server's
@@ -30,24 +30,26 @@ export default function QuizAttemptRoutes(app: Express) {
     res.json({ ...gradeQuiz(quiz, req.body.answers), solutions: solutionsFor(quiz) });
   };
 
-  // why a student can't take the quiz now, or null
-  const refusal = async (quiz, userId, accessCode) => {
-    const now = new Date();
-    if (
-      !quiz.published ||
-      (quiz.availableDate && now < quiz.availableDate) ||
-      (quiz.untilDate && now > quiz.untilDate)
-    ) {
-      return "This quiz is not available";
+  const isOpen = (quiz, now = new Date()) =>
+    quiz.published &&
+    !(quiz.availableDate && now < quiz.availableDate) &&
+    !(quiz.untilDate && now > quiz.untilDate);
+
+  // when an attempt's time runs out, or null without a time limit
+  const deadlineOf = (quiz, attempt) =>
+    quiz.timeLimit > 0
+      ? new Date(attempt.startedAt.getTime() + quiz.timeLimit * 60000)
+      : null;
+
+  // an open attempt past its time limit is finished as it stands
+  const openAttemptFor = async (quiz, userId) => {
+    const open = await dao.findOpenAttempt(quiz._id, userId);
+    const deadline = open && deadlineOf(quiz, open);
+    if (open && deadline && Date.now() > deadline.getTime() + TIME_LIMIT_GRACE_MS) {
+      await dao.finishAttempt(open._id, gradeQuiz(quiz, {}), deadline);
+      return null;
     }
-    if (quiz.accessCode && accessCode !== quiz.accessCode) {
-      return "Wrong access code";
-    }
-    const used = await dao.countAttempts(quiz._id, userId);
-    if (used >= (quiz.multipleAttempts ? quiz.howManyAttempts : 1)) {
-      return "No attempts left";
-    }
-    return null;
+    return open;
   };
 
   const studentFor = (req: Request, res: Response) => {
@@ -64,6 +66,7 @@ export default function QuizAttemptRoutes(app: Express) {
     return currentUser;
   };
 
+  // starts an attempt, or resumes the open one, and sends the questions
   const startAttempt = async (req: Request, res: Response) => {
     const currentUser = studentFor(req, res);
     if (!currentUser) return;
@@ -72,16 +75,38 @@ export default function QuizAttemptRoutes(app: Express) {
       res.status(404).json({ message: `Can't find ${req.params.quizId}` });
       return;
     }
-    const reason = await refusal(quiz, currentUser._id, req.body.accessCode);
-    if (reason) {
-      res.status(403).json({ message: reason });
+    if (!isOpen(quiz)) {
+      res.status(403).json({ message: "This quiz is not available" });
       return;
     }
-    req.session["quizStarts"] = {
-      ...req.session["quizStarts"],
-      [quiz._id]: Date.now(),
-    };
-    res.sendStatus(200);
+    if (quiz.accessCode && req.body.accessCode !== quiz.accessCode) {
+      res.status(403).json({ message: "Wrong access code" });
+      return;
+    }
+    let attempt = await openAttemptFor(quiz, currentUser._id);
+    if (!attempt) {
+      const used = await dao.countAttempts(quiz._id, currentUser._id);
+      if (used >= (quiz.multipleAttempts ? quiz.howManyAttempts : 1)) {
+        res.status(403).json({ message: "No attempts left" });
+        return;
+      }
+      try {
+        attempt = await dao.startAttempt(quiz._id, currentUser._id, used + 1);
+      } catch {
+        // another start took this attempt number
+        attempt = await dao.findOpenAttempt(quiz._id, currentUser._id);
+        if (!attempt) {
+          res.status(409).json({ message: "Try starting the quiz again" });
+          return;
+        }
+      }
+    }
+    res.json({
+      attempt: attempt._id,
+      startedAt: attempt.startedAt,
+      deadline: deadlineOf(quiz, attempt),
+      quiz: withoutAnswers(quiz),
+    });
   };
 
   const submitAttempt = async (req: Request, res: Response) => {
@@ -92,36 +117,26 @@ export default function QuizAttemptRoutes(app: Express) {
       res.status(404).json({ message: `Can't find ${req.params.quizId}` });
       return;
     }
-    const started = req.session["quizStarts"]?.[quiz._id];
-    if (!started) {
+    const open = await dao.findOpenAttempt(quiz._id, currentUser._id);
+    if (!open) {
       res.status(403).json({ message: "Start the quiz first" });
       return;
     }
-    if (
-      quiz.timeLimit > 0 &&
-      Date.now() > started + quiz.timeLimit * 60000 + TIME_LIMIT_GRACE_MS
-    ) {
-      delete req.session["quizStarts"][quiz._id];
+    const deadline = deadlineOf(quiz, open);
+    if (deadline && Date.now() > deadline.getTime() + TIME_LIMIT_GRACE_MS) {
+      await dao.finishAttempt(open._id, gradeQuiz(quiz, {}), deadline);
       res.status(403).json({ message: "The time limit has passed" });
       return;
     }
-    // access code was checked at the start
-    const reason = await refusal(quiz, currentUser._id, quiz.accessCode);
-    if (reason) {
-      res.status(403).json({ message: reason });
+    const finished = await dao.finishAttempt(
+      open._id,
+      gradeQuiz(quiz, req.body.answers),
+    );
+    if (!finished) {
+      res.status(409).json({ message: "This attempt was already submitted" });
       return;
     }
-    const used = await dao.countAttempts(quiz._id, currentUser._id);
-    const graded = gradeQuiz(quiz, req.body.answers);
-    delete req.session["quizStarts"][quiz._id];
-    res.json(
-      await dao.createAttempt({
-        ...graded,
-        quiz: quiz._id,
-        user: currentUser._id,
-        attempt: used + 1,
-      }),
-    );
+    res.json(finished);
   };
 
   const findMyAttempts = async (req: Request, res: Response) => {
@@ -136,11 +151,20 @@ export default function QuizAttemptRoutes(app: Express) {
       res.status(404).json({ message: `Can't find ${quizId}` });
       return;
     }
+    // finishes an attempt whose time ran out
+    await openAttemptFor(quiz, currentUser._id);
     const count = await dao.countAttempts(quizId, currentUser._id);
+    const latest = await dao.findLatestAttempt(quizId, currentUser._id);
+    const open = await dao.findOpenAttempt(quizId, currentUser._id);
     res.json({
       count,
-      latest: await dao.findLatestAttempt(quizId, currentUser._id),
-      solutions: canShowCorrect(quiz, count) ? solutionsFor(quiz) : null,
+      latest,
+      inProgress: !!open,
+      // only after the student has submitted an attempt
+      solutions:
+        latest && canShowCorrect(quiz, count - (open ? 1 : 0))
+          ? solutionsFor(quiz)
+          : null,
     });
   };
 

@@ -4,25 +4,48 @@ export default function QuizAttemptsDao() {
   function countAttempts(quizId, userId) {
     return model.countDocuments({ quiz: quizId, user: userId });
   }
+  const submitted = { submittedAt: { $ne: null } };
   function findLatestAttempt(quizId, userId) {
-    return model.findOne({ quiz: quizId, user: userId }).sort({ attempt: -1 });
+    return model
+      .findOne({ quiz: quizId, user: userId, ...submitted })
+      .sort({ attempt: -1 });
+  }
+  function findOpenAttempt(quizId, userId) {
+    return model.findOne({ quiz: quizId, user: userId, submittedAt: null });
   }
   async function findLatestAttemptsForQuizzes(quizIds, userId) {
     const attempts = await model
-      .find({ quiz: { $in: quizIds }, user: userId })
+      .find({ quiz: { $in: quizIds }, user: userId, ...submitted })
       .sort({ attempt: 1 });
     const latest = new Map();
     for (const a of attempts) latest.set(a.quiz, a);
     return [...latest.values()];
   }
-  function createAttempt(attempt) {
-    return model.create({ ...attempt, _id: uuidv4(), submittedAt: new Date() });
+  function startAttempt(quizId, userId, attempt) {
+    return model.create({
+      _id: uuidv4(),
+      quiz: quizId,
+      user: userId,
+      attempt,
+      startedAt: new Date(),
+      submittedAt: null,
+      score: 0,
+      answers: [],
+    });
+  }
+  // finishes an open attempt; null if it was already finished
+  function finishAttempt(attemptId, graded, submittedAt = new Date()) {
+    return model.findOneAndUpdate(
+      { _id: attemptId, submittedAt: null },
+      { $set: { ...graded, submittedAt } },
+      { new: true },
+    );
   }
   function deleteAttemptsForQuizzes(quizIds) {
     return model.deleteMany({ quiz: { $in: quizIds } });
   }
   function findAttemptsForQuiz(quizId) {
-    return model.find({ quiz: quizId }).sort({ attempt: 1 });
+    return model.find({ quiz: quizId, ...submitted }).sort({ attempt: 1 });
   }
   function findAttemptById(attemptId) {
     return model.findById(attemptId);
@@ -32,8 +55,10 @@ export default function QuizAttemptsDao() {
     findAttemptById,
     countAttempts,
     findLatestAttempt,
+    findOpenAttempt,
     findLatestAttemptsForQuizzes,
-    createAttempt,
+    startAttempt,
+    finishAttempt,
     deleteAttemptsForQuizzes,
   };
 }

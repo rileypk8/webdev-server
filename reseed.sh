@@ -24,3 +24,9 @@ for c in "$@"; do
     mongosh --quiet "$DB" --eval "db.getCollection('$c').drop()"
   fi
 done
+# the import drops the index that keeps attempt numbers unique
+case " $* " in
+  *" quizAttempts "*)
+    mongosh --quiet "$DB" --eval 'db.quizAttempts.createIndex({ quiz: 1, user: 1, attempt: 1 }, { unique: true })' >/dev/null
+    ;;
+esac
